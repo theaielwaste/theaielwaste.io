@@ -40,6 +40,20 @@ SUDO_EDITOR=nvim sudo -e /volume1/docker/appdata/docker-compose.yml
 
 `sudo -e` copies the file, opens that copy as me in nvim, and writes the result back onto the original path. Owner and mode stay `dockerlimited:dockergroup` and whatever mode the file already had. I check with `ls -l` before and after the first time I trust it. The owner field should not say `root`.
 
+nvim will still throw that away if it saves by renaming a temp file into place. The new inode is owned by whoever saved it. Tell nvim to write over the existing file:
+
+```vim
+set backupcopy=yes
+```
+
+In Lua:
+
+```lua
+vim.opt.backupcopy = "yes"
+```
+
+That keeps the owner and the mode on an in-place write. Without it, `sudo -e` did its job and nvim undid it on save.
+
 If `SUDO_EDITOR` is unset, sudo falls through to `VISUAL`, then `EDITOR`, then vi. I set the editor in the command so I am not guessing.
 
 Alias, in `~/.bashrc` on the account I SSH in as:
@@ -59,6 +73,8 @@ Open a new shell or `source ~/.bashrc` before expecting the alias to exist. Alia
 ## If I don't want sudo for the edit at all
 
 The files are group-writable (`g+w`) and the group is `dockergroup`. If the SSH user is in `dockergroup`, I can open a group-writable file with nvim and no sudo. DSM: **Control Panel → User & Group → the group → edit members**, or `synogroup` if I am already on the CLI. Log out of SSH and back in so the group list refreshes. `id` should show `dockergroup` before I trust it.
+
+That group is `dockergroup`, not `docker`. The `docker` group can talk to `/var/run/docker.sock`, which is root. I am not putting my login there just so I can edit a compose file.
 
 That only covers files the group can already write. A root-owned `644` file is still not mine to save. `sudo -e` is the path for those. The group is the path for the files that are already `664` and `dockerlimited:dockergroup`.
 

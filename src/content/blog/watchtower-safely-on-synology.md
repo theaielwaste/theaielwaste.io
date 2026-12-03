@@ -38,10 +38,24 @@ No `:ro`. A read-only mount will not let it do the job.
 Homepage on this NAS does not get that socket. It talks to a proxy, `lscr.io/linuxserver/socket-proxy`, with:
 
 ```yaml
-environment:
-  - CONTAINERS=1
-  - INFO=1
-  - POST=0
+  dockerproxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: dockerproxy
+    environment:
+      - CONTAINERS=1
+      - INFO=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    restart: unless-stopped
 ```
 
 `POST=0` is the point. Homepage can list containers. It cannot create or delete them. Watchtower cannot sit behind that proxy. The calls it makes are the ones the proxy is there to refuse.
@@ -61,12 +75,14 @@ That label goes on the container being updated, not on Watchtower. From the [con
 
 I put the label on:
 
-- sonarr
 - radarr
-- prowlarr
+- sonarr
 - bazarr
+- prowlarr
 - seerr
 - tautulli
+- unpackerr
+- dockerproxy
 - homepage
 
 I leave it off:
@@ -85,17 +101,22 @@ The nickfedor scheduling page also notes that the shared GHCR bucket used by `ls
 
 ```yaml
   watchtower:
-    image: nickfedor/watchtower
+    image: nickfedor/watchtower:latest
     container_name: watchtower
-    restart: unless-stopped
     environment:
-      - TZ=America/Chicago
-      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - TZ=${TZ}
+      - "WATCHTOWER_SCHEDULE=0 0 4 * * *"
       - WATCHTOWER_CLEANUP=true
       - WATCHTOWER_LABEL_ENABLE=true
       - WATCHTOWER_INCLUDE_RESTARTING=true
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    restart: unless-stopped
 ```
 
 Quote the schedule line if your compose parser splits on the spaces:
@@ -119,20 +140,27 @@ An opted-in service looks like this. Seerr is the hotio image, same IDs as the r
     image: ghcr.io/hotio/seerr
     container_name: seerr
     restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
       - 5055:5055
     environment:
-      - PUID=1027
-      - PGID=65536
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
       - UMASK=002
-      - TZ=America/Chicago
+      - WEBUI_PORTS=5055/tcp
     volumes:
-      - /volume1/docker/appdata/seerr:/config
+      - ${DOCKERCONFDIR}/seerr:/config
     labels:
       - com.centurylinklabs.watchtower.enable=true
 ```
 
-Sonarr, Radarr, Prowlarr, Bazarr, Tautulli, and Homepage get the same label. Plex, SABnzbd, and qBittorrent do not.
+Radarr, Sonarr, Bazarr, Prowlarr, Seerr, Tautulli, Unpackerr, dockerproxy, and Homepage get the same label. Plex, SABnzbd, and qBittorrent do not.
 
 ## Testing it before I trust the schedule
 

@@ -749,10 +749,10 @@ Instead of clicking around endlessly, you define your containers in a single `do
 ```yaml
 services:
 # Radarr
-# mkdir -p /volume1/docker/radarr
+# mkdir -p /volume1/docker/appdata/radarr
   radarr:
     container_name: radarr
-    image: lscr.io/linuxserver/radarr:latest
+    image: linuxserver/radarr:latest
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
@@ -770,12 +770,14 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/radarr:/config
       - ${DOCKERSTORAGEDIR}:/data
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
 # Sonarr
-# mkdir -p /volume1/docker/sonarr
+# mkdir -p /volume1/docker/appdata/sonarr
   sonarr:
     container_name: sonarr
-    image: lscr.io/linuxserver/sonarr:latest
+    image: linuxserver/sonarr:latest
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
@@ -793,41 +795,15 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/sonarr:/config
       - ${DOCKERSTORAGEDIR}:/data
-
-# Readarr was retired in June 2025. It is not in this stack.
-
-# Calibre
-# mkdir -p /volume1/docker/calibre
-  calibre:
-    container_name: calibre
-    image: lscr.io/linuxserver/calibre:latest
-    restart: unless-stopped
-    network_mode: ${NETWORK_MODE}
-    logging:
-      driver: json-file
-      options:
-        max-file: ${DOCKERLOGGING_MAXFILE}
-        max-size: ${DOCKERLOGGING_MAXSIZE}
-    ports:
-      - 8181:8181 # Calibre GUI (HTTPS)
-      - 8081:8081 # Calibre content server
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - ${DOCKERCONFDIR}/calibre:/config
-      - ${DOCKERSTORAGEDIR}/media/ebooks:/ebooks_library
-    
-# Huntarr is not in this stack. It was pulled in February 2026 after an API-key leak.
-# If you ran it, rotate the API keys it stored for Sonarr, Radarr, and the other *arr apps.
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
 # Bazarr
-# mkdir -p /volume1/docker/bazarr
+# mkdir -p /volume1/docker/appdata/bazarr
   bazarr:
     container_name: bazarr
-    image: lscr.io/linuxserver/bazarr:latest
-    restart: always
+    image: linuxserver/bazarr:latest
+    restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
       driver: json-file
@@ -846,13 +822,15 @@ services:
     volumes:
       - ${DOCKERCONFDIR}/bazarr:/config
       - ${DOCKERSTORAGEDIR}/media:/data/media
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
 # Prowlarr
-# mkdir -p /volume1/docker/prowlarr
+# mkdir -p /volume1/docker/appdata/prowlarr
   prowlarr:
     container_name: prowlarr
-    image: lscr.io/linuxserver/prowlarr:latest
-    restart: always
+    image: linuxserver/prowlarr:latest
+    restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
       driver: json-file
@@ -869,37 +847,14 @@ services:
       - ARGS=
     volumes:
       - ${DOCKERCONFDIR}/prowlarr:/config:rw
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
-# Sabnzbd
-# mkdir -p /volume1/docker/sabnzbd
-#  sabnzbd:
-#    container_name: sabnzbd
-#    image: lscr.io/linuxserver/sabnzbd
-#    restart: always
-#    network_mode: ${NETWORK_MODE}
-#    logging:
-#      driver: json-file
-#      options:
-#        max-file: ${DOCKERLOGGING_MAXFILE}
-#        max-size: ${DOCKERLOGGING_MAXSIZE}
-#    ports:
-#      - 8775:8080
-#      - 9093:9090
-#    environment:
-#      - PUID=${PUID}
-#      - PGID=${PGID}
-#      - TZ=${TZ}
-#    volumes:
-#      - ${DOCKERCONFDIR}/sabnzbd:/config:rw
-#      - ${DOCKERSTORAGEDIR}/usenet/downloads:/downloads:rw
-#      - ${DOCKERSTORAGEDIR}/usenet/incomplete-downloads:/incomplete-downloads:rw
-
-
-# qBittorrent
-# mkdir -p /volume1/docker/config/qbittorrent
-  qbittorrent:
-    container_name: qbittorrent
-    image: lscr.io/linuxserver/qbittorrent:latest
+# sabnzbd
+# mkdir -p /volume1/docker/appdata/sabnzbd
+  sabnzbd:
+    container_name: sabnzbd
+    image: linuxserver/sabnzbd
     restart: always
     network_mode: ${NETWORK_MODE}
     logging:
@@ -908,7 +863,32 @@ services:
         max-file: ${DOCKERLOGGING_MAXFILE}
         max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - 8090:8090
+      - 8775:8080
+      - 9093:9090
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - TZ=${TZ}
+    volumes:
+      - ${DOCKERCONFDIR}/sabnzbd:/config
+      - ${DOCKERSTORAGEDIR}:/data
+
+# qBittorrent
+# mkdir -p /volume1/docker/appdata/qbittorrent
+  qbittorrent:
+    container_name: qbittorrent
+    image: linuxserver/qbittorrent:latest
+    restart: unless-stopped
+    network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    ports:
+      - 9854:9854/tcp
+      - 9854:9854/udp
+      - 8090:8090/tcp
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -916,30 +896,41 @@ services:
       - WEBUI_PORT=${QBITTORRENT_WEBUI_PORT}
     volumes:
       - ${DOCKERCONFDIR}/qbittorrent:/config
-      - ${DOCKERSTORAGEDIR}/torrents:/data/torrents
+      - ${DOCKERSTORAGEDIR}:/data
 
-# Seerr (Overseerr's successor). hotio image, same IDs as the rest of the stack.
+# Seerr
+# mkdir -p /volume1/docker/appdata/seerr
   seerr:
     container_name: seerr
     image: ghcr.io/hotio/seerr
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
       - 5055:5055
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
-      - UMASK=002
       - TZ=${TZ}
+      - UMASK=002
+      - WEBUI_PORTS=5055/tcp
     volumes:
-      - /volume1/docker/appdata/seerr:/config
-      
+      - ${DOCKERCONFDIR}/seerr:/config
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
 # Tautulli
-# mkdir -p /volume1/docker/tautulli 
+# mkdir -p /volume1/docker/appdata/tautulli
   tautulli:
     container_name: tautulli
-    image: lscr.io/linuxserver/tautulli:latest
-    restart: always
+    image: linuxserver/tautulli:latest
+    restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
       driver: json-file
@@ -952,12 +943,14 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - UMASK=022
+      - UMASK=002
     volumes:
       - ${DOCKERCONFDIR}/tautulli:/config
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
 # Unpackerr
-# mkdir -p /volume1/docker/config/unpackerr
+# mkdir -p /volume1/docker/appdata/unpackerr
   unpackerr:
     container_name: unpackerr
     image: ghcr.io/hotio/unpackerr
@@ -978,15 +971,15 @@ services:
       - ${DOCKERSTORAGEDIR}:/data
     security_opt:
       - no-new-privileges:true
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
 
-# mkdir -p /volume1/docker/plex
-# Also please read the extra info => https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/#appdata
+# mkdir -p /volume1/docker/appdata/plex
   plex:
     container_name: plex
-    image: lscr.io/linuxserver/plex
+    image: linuxserver/plex:latest
     restart: always
     network_mode: host
-    # ports: are ignored with network_mode: host. Plex listens on 32400 on the NAS itself.
     logging:
       driver: json-file
       options:
@@ -996,11 +989,73 @@ services:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - VERSION=${VERSION}
-      - PLEX_CLAIM=${PLEX_CLAIM}
+      - PLEX_CLAIM=${PLEX_CLAIM_TOKEN}
+      - VERSION=${PLEX_VERSION}
     volumes:
-      - ${DOCKERCONFDIR}/plex:/config
-      - ${DOCKERSTORAGEDIR}/media:/data/media
+      - ${DOCKERCONFDIR}/plex:/config:rw
+      - ${DOCKERSTORAGEDIR}/media:/data/media:rw
+
+  dockerproxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: dockerproxy
+    environment:
+      - CONTAINERS=1
+      - INFO=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    ports:
+      - 3000:3000
+    environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - HOMEPAGE_ALLOWED_HOSTS=${HOMEPAGE_ALLOWED_HOSTS}
+    volumes:
+      - ${DOCKERCONFDIR}/homepage:/app/config
+    depends_on:
+      - dockerproxy
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    restart: unless-stopped
+    labels:
+      - com.centurylinklabs.watchtower.enable=true
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    environment:
+      - TZ=${TZ}
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_LABEL_ENABLE=true
+      - WATCHTOWER_INCLUDE_RESTARTING=true
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    logging:
+      driver: json-file
+      options:
+        max-file: ${DOCKERLOGGING_MAXFILE}
+        max-size: ${DOCKERLOGGING_MAXSIZE}
+    restart: unless-stopped
+
 ```
 
 One file = your entire stack.  
@@ -1008,13 +1063,19 @@ You can read it, edit it, back it up, and run it as a Container Manager project.
 
 A few things that file is specific about:
 
-- **PUID 1027 / PGID 65536** are this DS218+, from `id <username>`. Run that command. Don't copy the numbers onto a different NAS and expect them to match.
-- **Readarr** was retired in June 2025. It isn't here.
-- **Huntarr** isn't here either. It was pulled in February 2026 after an API-key leak. If you ran it, rotate the *arr API keys it had.
-- **Seerr** replaces Overseerr. The image is `ghcr.io/hotio/seerr`, on port 5055, with `PUID`/`PGID`/`UMASK`/`TZ`. On this NAS that is PUID `1027` and PGID `65536`. Config is `/volume1/docker/appdata/seerr` mounted at `/config`.
-- **Plex** is `linuxserver/plex` with `PLEX_CLAIM` and `VERSION`. `network_mode: host` means a `ports:` list does nothing.
-- **qBittorrent's web UI is 8090** in `.env` and in the port mapping. Those two have to agree with `WEBUI_PORT`.
-- Media and downloads are both under **`/volume1/data`**, so hardlinks work. Pin image tags when you can. `:latest` will not roll back to yesterday.
+- The file on disk is `/volume1/docker/appdata/docker-compose.yml`. `DOCKERCONFDIR=/volume1/docker/appdata`. `DOCKERSTORAGEDIR=/volume1/data`.
+- **PUID 1027 / PGID 65536** are this DS218+, user `dockerlimited`, group `dockergroup`. Run `id <username>` on yours.
+- Sonarr, Radarr, Unpackerr, SABnzbd, and qBittorrent all mount `${DOCKERSTORAGEDIR}:/data`. One share, one path inside the container. No remote path mapping.
+- SABnzbd's folders, inside the container, are `/data/usenet/incomplete-downloads` and `/data/usenet/downloads`. qBittorrent saves to `/data/torrents/movies` and `/data/torrents/tv`. Sonarr and Radarr see those same paths, so the import is a hardlink or a move, not a copy.
+- If Radarr says the directory does not appear to exist inside the container, the download client handed it a host path (`/volume1/...`) instead of `/data/...`. Fix the client's save path. Don't add a remote path map to paper over it.
+- Bazarr only needs the library, so it mounts `${DOCKERSTORAGEDIR}/media:/data/media`. Plex, in host mode, mounts that same library and has **no `ports:` block**. Host mode ignores ports. `PLEX_CLAIM` comes from `PLEX_CLAIM_TOKEN` in `.env`, left blank here. `VERSION` comes from `PLEX_VERSION=docker`.
+- **Readarr** was retired in June 2025. It isn't here. **Huntarr** was pulled in February 2026 after an API-key leak. If you ran it, rotate the *arr API keys it had.
+- **Seerr** is `ghcr.io/hotio/seerr`, port 5055, same `PUID`/`PGID`/`UMASK`/`TZ` as the others. Config is `${DOCKERCONFDIR}/seerr` mounted at `/config`, which is `/volume1/docker/appdata/seerr`.
+- qBittorrent's web UI is **8090**. The listen port in this compose is **9854**, TCP and UDP.
+- `NETWORK_MODE=bridge` is Docker's default bridge. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `192.168.4.4:8090`, and the same host address for every other app.
+- Homepage does not mount `docker.sock`. `dockerproxy` (`lscr.io/linuxserver/socket-proxy`) holds the socket read-only, with `CONTAINERS=1`, `INFO=1`, and `POST=0`, and it publishes no ports. Watchtower is `nickfedor/watchtower` and only updates containers labeled `com.centurylinklabs.watchtower.enable=true`. Detail is in [Setting up Watchtower safely on a Synology NAS](/blog/watchtower-safely-on-synology/).
+- `depends_on: dockerproxy` under Homepage only sets start order. It does not wait until the proxy is ready.
+- Pin image tags when you can. `:latest` will not roll back to yesterday.
 
 
 ---
@@ -1071,35 +1132,24 @@ PGID=65536
 TZ=America/Chicago
 ```
 
-`1027` and `65536` are this NAS, from `id <username>`. Run that for your own user and put those numbers here. The timezone is an example. Set yours.
+`1027` and `65536` are this NAS (`dockerlimited` / `dockergroup`), from `id <username>`. `TZ` is `America/Chicago`.
 
 ```
-## Edit this next to docker-compose.yml
 COMPOSE_PROJECT_NAME=arr-compose
-
-## Global Settings
-# App config on the docker share. Not /volume1/docker/appdata.
-DOCKERCONFDIR=/volume1/docker
-# Library and downloads, one share, so hardlinks work.
+DOCKERCONFDIR=/volume1/docker/appdata
 DOCKERSTORAGEDIR=/volume1/data
-# id <username>  — these two values are this DS218+, not a default
+# run `id <user>` over SSH to find yours
 PUID=1027
 PGID=65536
-# Example timezone. Change it.
 TZ=America/Chicago
 NETWORK_MODE=bridge
 DOCKERLOGGING_MAXFILE=10
 DOCKERLOGGING_MAXSIZE=200k
-
-## Plex (linuxserver/plex)
-# https://www.plex.tv/claim — the token expires quickly
-PLEX_CLAIM=claim-xxxxxxxxxxxxxxxxxxxx
-# linuxserver channel. "docker" is the normal stable one.
-VERSION=docker
-
-## qBittorrent
-# Web UI port. Same number in the compose ports list.
+# only needed for the first start; get one at plex.tv/claim
+PLEX_CLAIM_TOKEN=
+PLEX_VERSION=docker
 QBITTORRENT_WEBUI_PORT=8090
+HOMEPAGE_ALLOWED_HOSTS=192.168.4.4:3000
 ```
 
 
@@ -2822,7 +2872,7 @@ Why this is smart:
 
 #### 📁 `/volume1/docker/<app>/` — app settings, not the library
 
-In the compose file, `DOCKERCONFDIR=/volume1/docker` and the mount is `${DOCKERCONFDIR}/sonarr:/config`. On disk that is `/volume1/docker/sonarr`, not `/volume1/data`. Seerr is the odd path: `/volume1/docker/appdata/seerr` mounted at `/config`.
+In the compose file, `DOCKERCONFDIR=/volume1/docker/appdata` and the mount is `${DOCKERCONFDIR}/sonarr:/config`. On disk that is `/volume1/docker/appdata/sonarr`, not `/volume1/data`. Seerr uses the same pattern: `/volume1/docker/appdata/seerr` mounted at `/config`.
 
 ```
 /volume1/docker/
@@ -2863,14 +2913,16 @@ Why this is smart:
 
 Not inside `/volume1/docker`.
 
-They go in the one `data` share:
+They go in the one `data` share, and the download clients plus Sonarr, Radarr, and Unpackerr mount that whole share at `/data`:
 
 ```
 /volume1/data/media/{movies,tv,music}
-/volume1/data/downloads/{torrents,usenet}
+/volume1/data/torrents/{movies,tv}
+/volume1/data/usenet/incomplete-downloads
+/volume1/data/usenet/downloads
 ```
 
-Same share, so a completed download can be hardlinked into the library instead of copied. That is the whole reason not to split them across `/volume1/data/media` and `/volume1/data/downloads`.
+Inside the container those are `/data/media/...`, `/data/torrents/movies`, `/data/torrents/tv`, `/data/usenet/incomplete-downloads`, and `/data/usenet/downloads`. Same path on both sides of the import, so the move is a hardlink. No remote path mapping. If Radarr says the directory does not appear to exist inside the container, the client reported a host path like `/volume1/data/...` instead of `/data/...`.
 
 
 ### What Each Folder Is Used For
@@ -5236,7 +5288,7 @@ Let’s build a rock-solid `.env` for Synology.
 Place it **in the same folder** as your `docker-compose.yml`:
 
 ```
-/volume1/docker/compose/media-stack/
+/volume1/docker/appdata/
   ├── docker-compose.yml
   └── .env
 ```
@@ -5248,32 +5300,21 @@ Compose automatically loads variables from `.env` in the current working directo
 #### ✅ Starter `.env` (copy/paste and adjust)
 
 ```
-# --- Identity & timezone ---
+COMPOSE_PROJECT_NAME=arr-compose
+DOCKERCONFDIR=/volume1/docker/appdata
+DOCKERSTORAGEDIR=/volume1/data
+# run `id <user>` over SSH to find yours
 PUID=1027
 PGID=65536
 TZ=America/Chicago
-
-# --- Base paths (adjust to your NAS layout) ---
-DOCKER_ROOT=/volume1/docker
-MEDIA_ROOT=/volume1/data/media
-DL_ROOT=/volume1/data/downloads
-LOG_ROOT=/volume1/docker/logs
-
-# --- Network (optional custom bridge) ---
-STACK_NETWORK=media_net
-
-# --- App ports (centralize so you avoid collisions) ---
-SONARR_PORT=8989
-RADARR_PORT=7878
+NETWORK_MODE=bridge
+DOCKERLOGGING_MAXFILE=10
+DOCKERLOGGING_MAXSIZE=200k
+# only needed for the first start; get one at plex.tv/claim
+PLEX_CLAIM_TOKEN=
+PLEX_VERSION=docker
 QBITTORRENT_WEBUI_PORT=8090
-PROWLARR_PORT=9696
-OVERSEERR_PORT=5055
-PLEX_PORT=32400
-
-# --- App secrets (examples — change in your setup) ---
-PLEX_CLAIM=claim-xxxxx
-QBITTORRENT_USER=admin
-QBITTORRENT_PASS=changeme
+HOMEPAGE_ALLOWED_HOSTS=192.168.4.4:3000
 ```
 
 Use these variables in your compose file like:
@@ -5284,9 +5325,10 @@ environment:
   - PGID=${PGID}
   - TZ=${TZ}
 volumes:
-  - ${DOCKER_ROOT}/config/sonarr:/config
+  - ${DOCKERCONFDIR}/sonarr:/config
+  - ${DOCKERSTORAGEDIR}:/data
 ports:
-  - "${SONARR_PORT}:8989"
+  - "8989:8989"
 ```
 
 ---
@@ -5296,7 +5338,7 @@ ports:
 Put anything that might change over time or be reused across services:
 
 - **IDs & timezone:** `PUID`, `PGID`, `TZ`
-- **Paths:** `DOCKER_ROOT`, `MEDIA_ROOT`, `DL_ROOT`, `LOG_ROOT`
+- **Paths:** `DOCKERCONFDIR`, `DOCKERSTORAGEDIR`
 - **Ports:** so you don’t hardcode numbers in YAML
 - **Hostnames/domains:** `PUBLIC_FQDN`, `CF_TUNNEL_ID`, etc.
 - **Secrets:** tokens, passwords, API keys (see security tips below)
@@ -7416,19 +7458,9 @@ Look for:
 
 ### Use User-Defined Docker Networks (Avoid Brace Yourself Networking Chaos)
 
-If you’ve ever run a bunch of containers on the default Docker network and suddenly things stopped talking to each other… congratulations, you’ve experienced **Networking Chaos.**
+This stack sets `NETWORK_MODE=bridge`. That is Docker's default bridge, not a network Compose creates for the project. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `192.168.4.4:8090`, and every other app on that mode uses `192.168.4.4` plus its published port.
 
-Here’s the truth:
-
-**Using Docker’s default bridge network is fine for 1–2 containers.  
-For real stacks, it becomes a mess.**
-
-The solution?  
-**User-defined Docker networks.**
-
-They give you clean isolation, predictable communication, better security, and fewer “why can’t Sonarr talk to qBittorrent?” headaches.
-
-Let’s make networking painless and future-proof.
+A user-defined network would hand out those names. I am not using one. The rest of this section is what that would change, not what the DS218+ is doing tonight.
 
 ---
 
@@ -7439,7 +7471,7 @@ When you don’t define a custom network, Docker drops every container onto `bri
 **Why that’s bad:**
 
 - All containers share the same network (possible conflicts)
-- Name resolution can be unreliable
+- No DNS between containers. On this NAS that means `192.168.4.4:port`, not a container name
 - Harder to debug
 - Harder to secure
 - Containers from one stack can “accidentally” talk to others
@@ -12533,11 +12565,10 @@ Here’s how your `media.yml` might map to this structure:
 ```yaml
 services:
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.0
+    image: linuxserver/sonarr:latest
     volumes:
-      - /volume1/docker/sonarr:/config
-      - /volume1/data/media/tv:/tv
-      - /volume1/data/downloads:/downloads
+      - /volume1/docker/appdata/sonarr:/config
+      - /volume1/data:/data
 ```
 
 **Clean. Consistent. Human-readable.**

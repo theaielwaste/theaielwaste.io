@@ -12,7 +12,7 @@ draft: true
 
 Draft for review. Paths, indexers, and quality settings marked TODO are blanks, not a record of a specific choice.
 
-The long version of running Docker on a Synology is [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). That guide covers Container Manager, compose, PUID/PGID, folder layout, backups, and security. This note does not repeat it. It is only the media path I run on the DS218+, as listed in the [homelab repository](https://github.com/theaielwaste/homelab): Prowlarr, Sonarr, Radarr, Bazarr, qBittorrent, Plex, and Tautulli, with Dozzle watching logs.
+The long version of running Docker on a Synology is [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). That guide covers Container Manager, compose, PUID/PGID, folder layout, backups, and security. This note does not repeat it. It is only the media path I run on the DS218+: Prowlarr, Sonarr, Radarr, Bazarr, SABnzbd, qBittorrent, Unpackerr, Seerr, Plex, and Tautulli.
 
 Use the compose pattern, the shared network, and the PUID/PGID section from the guide. If those are wrong, nothing below matters.
 
@@ -22,12 +22,12 @@ The apps are a pipeline, not a pile of containers.
 
 1. **Prowlarr** holds indexers and can push them to Sonarr and Radarr, so I am not pasting the same indexer into every app.
 2. **Sonarr** watches TV. **Radarr** watches movies. Each one decides an item is wanted and hands a grab to the download client.
-3. **qBittorrent** does the download.
-4. Sonarr and Radarr import the finished download into the library folders.
+3. **SABnzbd** and **qBittorrent** do the download. SABnzbd writes `/data/usenet/incomplete-downloads` and `/data/usenet/downloads`. qBittorrent saves to `/data/torrents/movies` and `/data/torrents/tv`.
+4. Sonarr and Radarr import from those same `/data` paths. **Unpackerr** extracts there first when the download is an archive.
 5. **Bazarr** looks for subtitles against those libraries.
 6. **Plex** reads the library.
 7. **Tautulli** reads Plex. It is not in the import path. It is how I see what played.
-8. **Dozzle** is logs. When an import fails, I look there before I start guessing.
+8. When an import fails, I read `sudo docker logs` for that container. The compose file caps those logs with the json-file driver.
 
 Pi-hole also runs on this NAS. It is DNS filtering, not a step in this pipeline.
 
@@ -35,7 +35,9 @@ Pi-hole also runs on this NAS. It is DNS filtering, not a step in this pipeline.
 
 Bring the download client up before the apps that call it, and Prowlarr before you expect Sonarr and Radarr to have indexers. Plex can come up once a library folder exists; it does not have to wait on the arr apps, but an empty library is all it will show until an import lands.
 
-Config for the containers is on `/volume1/docker`. The library and the downloads are both on `/volume1/data`, which is why an import can hardlink instead of copy. That layout, and the PUID `1027` / PGID `65536` from `id`, are in the guide. qBittorrent’s web UI is port `8090`.
+The compose file is `/volume1/docker/appdata/docker-compose.yml`. `.env` sets `DOCKERCONFDIR=/volume1/docker/appdata` and `DOCKERSTORAGEDIR=/volume1/data`. Sonarr, Radarr, Unpackerr, SABnzbd, and qBittorrent mount `${DOCKERSTORAGEDIR}:/data`. The library and the downloads are the same share, seen at the same `/data` path inside each of those containers, so the import is a hardlink or a move. No remote path mapping. If Radarr says the directory does not appear to exist inside the container, the client reported a host path (`/volume1/...`) instead of `/data/...`.
+
+`NETWORK_MODE=bridge`. That is the default bridge, so those containers do not resolve each other by name. The URL from one app to another is `192.168.4.4` plus the port. qBittorrent’s web UI is `8090`. PUID is `1027`, PGID is `65536`, owner `dockerlimited:dockergroup`, timezone `America/Chicago`.
 
 ## What I am not putting on the public internet
 
