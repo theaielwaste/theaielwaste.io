@@ -1449,7 +1449,7 @@ DO NOT store Docker containers or data in:
 **These locations are messy, hidden, and hard to back up.**
 
 **Instead:**  
-Create **one clean shared folder** just for Docker-related data (we’ll set this up in the next H3).
+Create **one clean shared folder** just for Docker-related data (we’ll set this up in the next section).
 
 ---
 
@@ -1788,7 +1788,7 @@ Let’s set it up the right way.
 
 ---
 
-## ✅ 1. Open Container Manager and Go to the *Registry* Tab
+#### ✅ 1. Open Container Manager and Go to the *Registry* Tab
 
 Go to:  
 **Main Menu → Container Manager → Registry**
@@ -1804,7 +1804,7 @@ From here, you can:
 
 ---
 
-## ✅ 2. Understand Where Images Come From (and Why It Matters)
+#### ✅ 2. Understand Where Images Come From (and Why It Matters)
 
 The Registry tab searches **Docker Hub** unless you point it somewhere else.
 
@@ -1815,7 +1815,7 @@ Docker Hub is still where plenty of other images live. Read the image page befor
 
 ---
 
-## ✅ 3. (Optional but Recommended) Add Extra Registries
+#### ✅ 3. (Optional but Recommended) Add Extra Registries
 
 You can add private or alternative registries, such as:
 
@@ -1839,12 +1839,12 @@ This is useful if:
 
 ---
 
-## ✅ 4. Pulled images already live on disk
+#### ✅ 4. Pulled images already live on disk
 
 Once a pull finishes, the layers are under `/volume1/@docker`. There is no Image Cache switch, and no Registry Mirrors switch, that I want you to hunt for in Container Manager. If a screenshot in an old post shows those toggles, skip them.
 
 
-## ✅ 5. (Optional) Avoid Docker Hub Rate Limits
+#### ✅ 5. (Optional) Avoid Docker Hub Rate Limits
 
 Docker Hub sometimes rate-limits anonymous pulls.  
 To avoid this, you can log in with a **Docker Hub account**:
@@ -1858,7 +1858,7 @@ This increases your hourly pull limit significantly.
 
 ---
 
-## ✅ 6. Always Check Image Tags Before Pulling
+#### ✅ 6. Always Check Image Tags Before Pulling
 
 When pulling an image, you’ll see multiple tags:
 
@@ -2157,7 +2157,7 @@ Before deploying anything, make sure:
 Now your NAS is officially **Docker-ready.**  
 Next, we’ll answer a crucial question before launching containers:
 
-## Next H2: GUI vs docker compose — Which One Should You Use?
+## GUI vs docker compose — Which One Should You Use?
 
 ### Side-by-Side Comparison (GUI vs Compose)
 
@@ -2579,8 +2579,6 @@ If you plan to run:
 Then the GUI will become your biggest bottleneck.
 
 **And that’s why the final conclusion of this section is so important…**
-
-###### ChatGPT said:
 
 ### Why docker compose Is the Right Long-Term Solution
 
@@ -3375,8 +3373,6 @@ A clean folder structure isn’t just about tidiness. It saves:
 **Organize early → enjoy forever.**
 
 ## Understanding PUID and PGID (Fixing Permission Issues)
-
-###### ChatGPT said:
 
 ### What Are PUID and PGID?
 
@@ -5360,7 +5356,7 @@ This makes your compose files read like documentation.
 
 #### 🔐 Security tips for `.env`
 
-- \*\* `.env` is plain text.\*\* Treat it like a keychain.
+- **`.env` is plain text.** Treat it like a keychain.
 - Don’t commit `.env` to public repos. Add it to `.gitignore`: `echo ".env" >> .gitignore`
 - For extra safety on Synology:
   - Restrict RW access to the compose folder to your admin user.
@@ -5368,13 +5364,11 @@ This makes your compose files read like documentation.
 
 ---
 
-## 🧪 Validate `.env` usage
+#### 🧪 Validate `.env` usage
 
 From the stack folder:
 
 ```bash
-sudo docker compose config
-# or
 sudo docker compose config
 ```
 
@@ -5612,8 +5606,6 @@ Catches YAML or variable mistakes before anything runs.
 
 ```bash
 sudo docker compose config   # Compose V2
-# or
-sudo docker compose config   # Compose V1
 ```
 
 If this prints a merged config with no errors → you’re good.
@@ -5623,8 +5615,6 @@ If this prints a merged config with no errors → you’re good.
 #### ✅ 3) Launch in detached mode
 
 ```bash
-sudo docker compose up -d
-# or
 sudo docker compose up -d
 ```
 
@@ -5641,8 +5631,6 @@ sudo docker compose up -d
 #### ✅ 4) Confirm everything is running
 
 ```bash
-sudo docker compose ps
-# or
 sudo docker compose ps
 ```
 
@@ -5664,8 +5652,6 @@ You should see `portainer` and `nginx-proxy-manager` in `Up` state with their ma
 **See live logs for everything at once:**
 
 ```bash
-sudo docker compose logs -f
-# or
 sudo docker compose logs -f
 ```
 
@@ -5742,8 +5728,6 @@ You’ve launched a stack—nice. Daily operations boil down to **four moves**: 
 **All services (live stream):**
 
 ```bash
-sudo docker compose logs -f
-# or
 sudo docker compose logs -f
 ```
 
@@ -6575,9 +6559,9 @@ To improve safety and prevent accidents:
 - **Media into apps (Plex, Jellyfin):**  
   `/media/movies:/movies:ro`  
   (Media server should NOT modify your files!)
-- \**Media into arr apps:*  
+- **Media into arr apps:**  
   Usually RO (they import via move/copy from downloads)
-- \**Downloads into arr apps:*  
+- **Downloads into arr apps:**  
   RW (they need to delete/move after import)
 
 **Example:**
@@ -7318,7 +7302,7 @@ deploy:
 **Recommendations:**
 
 - **Plex/Emby/Jellyfin:** 2–4GB (depending on metadata size)
-- \**Nginx Proxy Manager / Tautulli / arr apps:* 512MB–1GB
+- **Nginx Proxy Manager / Tautulli / arr apps:** 512MB–1GB
 - **Downloaders:** 512MB–1GB (to prevent unzip crashes)
 - **Databases:** give headroom but don’t let them consume everything
 
@@ -7961,7 +7945,7 @@ docker volume prune -f
 ✔ Run `docker system df` monthly to monitor growth  
 ✔ Prune after each successful update, NOT before  
 ✔ Don’t leave “test” containers lying around  
-✔ Enable log rotation (previous H3)  
+✔ Enable log rotation (covered above)  
 ✔ Keep configs and data in bind mounts (NOT anonymous volumes)
 
 ---
@@ -8044,7 +8028,7 @@ A reverse proxy or VPN ≠ optional.
 
 ---
 
-## ✅ The Safer (and Smarter) Alternatives
+### ✅ The Safer (and Smarter) Alternatives
 
 Here are three safe ways to access your services remotely:
 
@@ -9427,8 +9411,8 @@ This gives you:
 
 ### How to Restore a Docker Stack from Backup
 
-A Docker stack is only as safe as your ability to **rebuild it from scratch**. The good news?  
-If you set things up the *right* way using docker compose, restoring is incredibly easy.
+A Docker stack is only as safe as your ability to **rebuild it from scratch**. The good news?  
+If you set things up the *right* way using docker compose, restoring is incredibly easy.
 
 Here’s the golden rule:
 
@@ -9458,7 +9442,7 @@ Simply copy these back to the NAS in the same locations.
 If you’ve reset your NAS or moved to a new one:
 
 1. Open Package Center
-2. Install **Container Manager** (formerly “Docker”)
+2. Install **Container Manager** (formerly “Docker”)
 3. Confirm it’s running
 
 This gives you the Docker Engine needed for compose.
@@ -9479,7 +9463,7 @@ You do not install a second copy under `/usr/local/bin`.
 
 #### ✅ Step 4: Navigate to Your Stack Folder
 
-Use SSH to go to the directory where your `docker-compose.yml` is stored. Example:
+Use SSH to go to the directory where your `docker-compose.yml` is stored. Example:
 
 ```bash
 cd /volume1/docker/compose/media-stack
@@ -9523,7 +9507,7 @@ docker ps
 
 or in the Synology GUI:
 
-- Open **Container Manager**
+- Open **Container Manager**
 - Check status, logs, networks, volumes
 
 ---
@@ -9532,10 +9516,10 @@ or in the Synology GUI:
 
 Check each container in your browser:
 
-- Plex → http://NAS-IP:32400/web
-- Sonarr → http://NAS-IP:8989
-- Radarr → http://NAS-IP:7878
-- Seerr → http://NAS-IP:5055
+- Plex → http://NAS-IP:32400/web
+- Sonarr → http://NAS-IP:8989
+- Radarr → http://NAS-IP:7878
+- Seerr → http://NAS-IP:5055
 - Etc.
 
 If configs were backed up correctly, everything should be exactly as before.
@@ -9552,7 +9536,7 @@ As long as:
 - User IDs (PUID/PGID) match or are updated
 - Docker is installed
 
-You can migrate your entire stack with **copy/paste + one command**.
+You can migrate your entire stack with **copy/paste + one command**.
 
 ---
 
@@ -9581,7 +9565,7 @@ Best practice:
 - Spin up a spare machine (old PC or VM)
 - Install Docker
 - Copy your compose + env + config + data
-- Run `sudo docker compose up -d`
+- Run `sudo docker compose up -d`
 - Verify everything works
 
 If it does, you’ve achieved **bulletproof self-hosting**.
@@ -9858,7 +9842,7 @@ Look for:
 **Version tags = control, stability, easy rollback, reproducibility**
 
 **Docker Rule #1:  
-If you care about uptime, NEVER use `lates`**t
+If you care about uptime, NEVER use `latest`**
 
 ### Manual Update Method (docker compose pull + up)
 

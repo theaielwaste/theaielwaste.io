@@ -142,7 +142,6 @@ That covers `blog.theaielwaste.io/*` with one destination, which matches a blog 
 
 ## TODOs for Andrew
 
-- Read the imported guide. It was copied verbatim, so a few source headings are still rough: two say “ChatGPT said:”, and one says “Next H2: GUI vs docker-compose — Which One Should You Use?”. Edit those in the Markdown file when you want them gone.
 - Review every `draft: true` note in `src/content/blog/` and fill the TODOs (Radarr root folder, SABnzbd log line, SSH user and desktop address, DSM build, hostnames). Set `draft: false` only when you want it public. `sudo-e-on-synology` is already `draft: false` and waits on its date.
 - The homelab repo README still documents Tailscale as the current remote-access path. This site does not. Update that repo when you want them to match.
 - `public/resume.pdf` still lists Tailscale as current work. The HTML résumé does not. Update the PDF, or put the phone-free file back if the HTML went too far. There is still no phone number on the site.
