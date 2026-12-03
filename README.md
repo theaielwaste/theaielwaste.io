@@ -47,7 +47,7 @@ The post body starts here.
 
 | Path | Page |
 | --- | --- |
-| `/` | Short pitch, hire-me link, featured guide |
+| `/` | Short pitch, featured guide |
 | `/about/` | Summary, work, education, skills |
 | `/projects/` | Case studies and the homelab diagram |
 | `/now/` | What I’m working on, dated |
