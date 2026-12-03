@@ -1,0 +1,13 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "theaielwaste-io",
+	// Static site. No main Worker script.
+	"compatibility_date": "2026-12-03",
+	"assets": {
+		"directory": "./dist",
+		// Astro emits folder/index.html and links with a trailing slash.
+		"html_handling": "auto-trailing-slash",
+		// src/pages/404.astro builds to dist/404.html.
+		"not_found_handling": "404-page"
+	}
+}

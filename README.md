@@ -1,6 +1,6 @@
 # theaielwaste.io
 
-Personal site and blog for Andrew Bell. Static [Astro](https://astro.build/) project: résumé, homelab notes, and Markdown posts. Built to deploy on Cloudflare Pages.
+Personal site and blog for Andrew Bell. Static [Astro](https://astro.build/) project: résumé, homelab notes, and Markdown posts. Deployed as Cloudflare Workers Static Assets.
 
 ## Local development
 
@@ -66,32 +66,43 @@ Four other notes are drafts until Andrew reviews them. They are not in the produ
 
 `public/resume.pdf` is the uploaded résumé with the phone number removed. The HTML résumé at `/resume/` does not include a phone number either. Email, GitHub, and LinkedIn are the contact details on the site.
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare Workers
 
-In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, and choose this repository.
+The site is static. `wrangler.jsonc` points Workers Static Assets at `./dist`. There is no Worker script and no Astro Cloudflare adapter.
+
+Local check, without publishing:
+
+```bash
+npm run build && npx wrangler deploy --dry-run
+```
+
+In the dashboard, the Git import is under **Workers & Pages → Create → Import a repository** (the Workers flow, not classic Pages). Use these settings:
 
 | Setting | Value |
 | --- | --- |
-| Framework preset | Astro |
+| Repository | this repo |
+| Production branch | `main` |
+| Root directory | `/` |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Node.js version | 22 |
+| Deploy command | `npx wrangler deploy` |
+| Worker name | `theaielwaste-io` |
 
-Set the environment variable `NODE_VERSION` to `22` if the project does not pick that up on its own. Production builds omit draft posts, so a draft cannot be published by accident.
+The Worker name in the dashboard has to match `name` in `wrangler.jsonc`, or the build fails. Workers Builds uses the Wrangler version in `package.json`. Do not also set a Wrangler `build.command`; the dashboard build command already runs `npm run build`, and a second one would build twice.
 
-`public/_headers` is copied into the output and adds a few basic response headers.
+Production builds omit draft posts. `public/_headers` is copied into `dist/` and Workers Static Assets applies it. Missing URLs serve `dist/404.html`.
+
+If the dashboard's default Node.js is older than 22, set `NODE_VERSION` to `22`. Current Workers Builds defaults already satisfy Astro 7.
 
 ## Custom domain
 
-After the first deploy, open the Pages project → **Custom domains** → **Set up a custom domain**.
+After the first deploy: **Workers & Pages → theaielwaste-io → Settings → Domains & Routes → Add → Custom domain**.
 
 1. Add `theaielwaste.io`.
-2. Add `www.theaielwaste.io` if you want it.
-3. If the domain is already on Cloudflare, accept the DNS records Pages offers. The apex becomes a proxied CNAME to `<project>.pages.dev` (Cloudflare flattens that at the zone apex). `www` is a proxied CNAME to the same target.
-4. If DNS is hosted somewhere else, create the CNAME records Pages shows you, and do not leave an old A record pointing the apex elsewhere.
-5. Wait until the certificate shows active. The site is HTTPS only.
+2. Add `www.theaielwaste.io`.
+3. On a zone already in this Cloudflare account, accept the DNS records Workers creates. They are proxied. Remove any old A or CNAME on those names that still points somewhere else.
+4. Wait until the certificate is active. Canonical URLs use `https://theaielwaste.io`.
 
-The canonical URLs in the HTML use `https://theaielwaste.io`.
+Before those hostnames will show this site, remove the redirect that sends them to `blog.theaielwaste.io`. Check **Rules → Redirect Rules**, **Bulk Redirects**, and any old Page Rules. A rule whose destination is `blog.theaielwaste.io` runs instead of the Worker. Delete that rule (or exclude the apex and `www` from it) and save.
 
 ## Retiring blog.theaielwaste.io
 
