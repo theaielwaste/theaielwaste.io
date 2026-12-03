@@ -9,6 +9,7 @@ export const site = {
   githubHandle: 'theaielwaste',
   homelab: 'https://github.com/theaielwaste/homelab',
   ddifmRepo: 'https://github.com/theaielwaste/dont-do-it-for-me',
+  ddifmUrl: 'https://ddifm.io',
   ddifmPath: '/projects/dont-do-it-for-me/',
   ddifmTag: 'dont-do-it-for-me',
   linkedin: 'https://www.linkedin.com/in/andjbell',
