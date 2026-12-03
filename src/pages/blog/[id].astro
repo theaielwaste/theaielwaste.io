@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { formatDate, isVisible, readingTime, tagSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', isVisible);
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2);
+const minutes = readingTime(post.body);
+const url = new URL(`/blog/${post.id}/`, site.url).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: {
+    '@type': 'Person',
+    name: site.name,
+    url: site.url,
+  },
+  mainEntityOfPage: url,
+  ...(post.data.image
+    ? { image: new URL(post.data.image, site.url).href }
+    : {}),
+  keywords: post.data.tags.join(', '),
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} · Andrew Bell`}
+  description={post.data.description}
+  image={post.data.image}
+  imageAlt={post.data.imageAlt}
+  ogType="article"
+  publishedTime={post.data.pubDate}
+  tags={post.data.tags}
+  jsonLd={jsonLd}
+>
+  <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Article</p>
+  {post.data.draft && (
+    <p class="draft-banner" role="status">
+      Draft for review. This page is omitted from the production build until <code>draft</code> is set to <code>false</code>.
+    </p>
+  )}
+  <p class="meta">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+    {' · '}
+    {minutes > 45 ? 'Long read' : `${minutes} min read`}
+  </p>
+  <h1 style="font-size: clamp(2.1rem, 4vw, 3.4rem); max-width: 18ch;">{post.data.title}</h1>
+  {post.data.tags.length > 0 && (
+    <ul class="tags">
+      {post.data.tags.map((tag) => (
+        <li><a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a></li>
+      ))}
+    </ul>
+  )}
+  {post.data.image && (
+    <figure class="hero-image">
+      <img src={post.data.image} alt={post.data.imageAlt ?? ''} width="1024" height="768" />
+    </figure>
+  )}
+  {toc.length > 2 && (
+    <nav class="toc" aria-label="In this article">
+      <h2>In this article</h2>
+      <ol>
+        {toc.map((heading) => (
+          <li><a href={`#${heading.slug}`}>{heading.text}</a></li>
+        ))}
+      </ol>
+    </nav>
+  )}
+  <article class="prose" style="margin-top: 1.6rem;">
+    <Content />
+  </article>
+</BaseLayout>

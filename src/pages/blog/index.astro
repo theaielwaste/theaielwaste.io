@@ -1,0 +1,73 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { byDateDesc, formatDate, isVisible, tagSlug } from '../../lib/posts';
+
+const visible = (await getCollection('blog', isVisible)).sort(byDateDesc);
+const published = visible.filter((post) => !post.data.draft);
+const drafts = visible.filter((post) => post.data.draft);
+const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
+---
+
+<BaseLayout
+  title="Blog · Andrew Bell"
+  description="Notes on Docker, Synology, Tailscale, and Cloudflare Tunnels from Andrew Bell's homelab."
+>
+  <p class="crumbs"><a href="/">Home</a> / Blog</p>
+  <p class="kicker">Writing</p>
+  <h1>Blog</h1>
+  <p class="lede">
+    Practical notes from running a homelab: Docker on a Synology, Tailscale, and Cloudflare Tunnels.
+  </p>
+
+  {tags.length > 0 && (
+    <ul class="tags" aria-label="Tags">
+      {tags.map((tag) => (
+        <li><a href={`/blog/tags/${tagSlug(tag)}/`}>{tag}</a></li>
+      ))}
+    </ul>
+  )}
+
+  <section class="section" aria-labelledby="published-heading">
+    <div class="section-head">
+      <h2 id="published-heading">Published</h2>
+    </div>
+    {published.length === 0 ? (
+      <p class="note">No published posts yet.</p>
+    ) : (
+      <ul class="post-list">
+        {published.map((post) => (
+          <li>
+            <article class="post-card">
+              <p class="meta">{formatDate(post.data.pubDate)}</p>
+              <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  {import.meta.env.DEV && drafts.length > 0 && (
+    <section class="section" aria-labelledby="drafts-heading">
+      <div class="section-head">
+        <h2 id="drafts-heading">Drafts</h2>
+      </div>
+      <p class="draft-banner">
+        These notes are visible only while the dev server is running. A production build leaves them out of the site, the RSS feed, and the sitemap.
+      </p>
+      <ul class="post-list">
+        {drafts.map((post) => (
+          <li>
+            <article class="post-card">
+              <p class="meta">Draft · {formatDate(post.data.pubDate)}</p>
+              <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
