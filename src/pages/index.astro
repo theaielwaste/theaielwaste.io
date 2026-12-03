@@ -6,6 +6,7 @@ import { byDateDesc, formatDate, isPublic } from '../lib/posts';
 
 const posts = (await getCollection('blog', isPublic)).sort(byDateDesc);
 const guide = posts.find((post) => post.id.startsWith('transform-your-synology'));
+const latestDdifm = posts.find((post) => post.data.tags.includes(site.ddifmTag));
 
 const person = {
   '@context': 'https://schema.org',
@@ -81,6 +82,21 @@ const website = {
     <a class="button-secondary" href="/projects/">View projects</a>
     <a class="button-secondary" href="/resume/">Résumé</a>
   </div>
+
+  <section aria-labelledby="building-heading">
+    <article class="stack-block building">
+      <p class="meta">Currently building</p>
+      <h2 id="building-heading"><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+      <p>
+        I'm still building a SKILL.md, a prompt you paste into a chatbot, and an optional Python MCP server so it teaches Neovim and git instead of doing it for you.
+      </p>
+      <p class="building-links">
+        <a href={site.ddifmPath}>Project page</a>
+        <a href={site.ddifmRepo}>Repo</a>
+        {latestDdifm && <a href={`/blog/${latestDdifm.id}/`}>Latest note</a>}
+      </p>
+    </article>
+  </section>
 
   <section class="section" aria-labelledby="highlights-heading">
     <div class="section-head">

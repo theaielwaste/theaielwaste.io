@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../data/site';
+import { byDateAsc, formatDate, isPublic } from '../../lib/posts';
+
+const notes = (await getCollection('blog', isPublic))
+  .filter((post) => post.data.tags.includes(site.ddifmTag))
+  .sort(byDateAsc);
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Projects', href: '/projects/' },
+  { name: 'dont-do-it-for-me', href: site.ddifmPath },
+];
+---
+
+<BaseLayout
+  title="dont-do-it-for-me · Andrew Bell"
+  description="A SKILL.md, a paste-in prompt, and an optional Python MCP server. I'm building them so a chatbot teaches Neovim and git instead of doing it for you."
+  crumbs={crumbs}
+>
+  <p class="crumbs"><a href="/">Home</a> / <a href="/projects/">Projects</a> / dont-do-it-for-me</p>
+  <p class="kicker">Currently building · ddifm</p>
+  <h1>dont-do-it-for-me</h1>
+  <p class="lede">
+    A Neovim and git tutor that teaches the command instead of doing it for you. v1 isn't done.
+  </p>
+  <div class="prose">
+    <p>
+      Three pieces, and none of them finished. A <code>SKILL.md</code> an assistant can load. A system prompt you copy into whatever chatbot you already use. An optional Python MCP server, if you want that in the loop too.
+    </p>
+    <p>
+      It should explain the command and wait. It should not make the edit or the commit. The short name is ddifm.
+    </p>
+    <p>
+      The repo is <a href={site.ddifmRepo}>github.com/theaielwaste/dont-do-it-for-me</a>.
+    </p>
+  </div>
+
+  <section class="section" aria-labelledby="notes-heading">
+    <div class="section-head">
+      <h2 id="notes-heading">Notes</h2>
+    </div>
+    {notes.length === 0 ? (
+      <p class="note">No posts yet. When I publish one, tagged dont-do-it-for-me, it shows up here.</p>
+    ) : (
+      <ul class="post-list">
+        {notes.map((post) => (
+          <li>
+            <article class="post-card">
+              <p class="meta">{formatDate(post.data.pubDate)}</p>
+              <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</BaseLayout>

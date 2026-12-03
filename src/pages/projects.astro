@@ -27,7 +27,7 @@ const compose = [
 
 <BaseLayout
   title="Projects · Andrew Bell"
-  description="Projects Andrew Bell automated: a Synology media stack, git-push deploy for this site, a faceless video pipeline, and a MacBook Pro triple-booted with rEFInd."
+  description="Andrew Bell's projects: dont-do-it-for-me, a Neovim and git tutor still being built, plus a Synology media stack, git-push deploy, a faceless video pipeline, and a triple-booted MacBook Pro."
   crumbs={crumbs}
 >
   <p class="crumbs"><a href="/">Home</a> / Projects</p>
@@ -70,6 +70,26 @@ const compose = [
       <h2 id="cases-heading">Case studies</h2>
     </div>
     <div class="stack-grid">
+      <article class="stack-block case-study">
+        <p class="meta">In progress · Neovim · git</p>
+        <h2><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+        <h3>What it is</h3>
+        <p>
+          A SKILL.md, a system prompt you paste into a chatbot, and an optional Python MCP server. I'm building them so the chatbot teaches Neovim and git instead of doing the commands for you.
+        </p>
+        <h3>Pieces</h3>
+        <ul class="stack-row" style="margin-top: 0.6rem;">
+          <li>SKILL.md</li>
+          <li>system prompt</li>
+          <li>Python MCP server</li>
+        </ul>
+        <h3>Where it stands</h3>
+        <p>
+          v1 isn't done. The repo is <a href={site.ddifmRepo}>github.com/theaielwaste/dont-do-it-for-me</a>.
+          The notes are on <a href={site.ddifmPath}>the project page</a>.
+        </p>
+      </article>
+
       <article class="stack-block case-study">
         <p class="meta">Automation · Homelab</p>
         <h2>Synology media stack</h2>
@@ -178,51 +198,6 @@ const compose = [
         </p>
       </article>
 
-      <article class="stack-block case-study">
-        <p class="meta">Not in the résumé</p>
-        <h2>Data scraping</h2>
-        <h3>Manual work it would remove</h3>
-        <p>TODO</p>
-        <h3>What it automates</h3>
-        <p>
-          TODO: the résumé, this repo, and the homelab repo don't describe a scraping project or a Google Sheets setup. I'm leaving the card empty until I write that down.
-        </p>
-        <h3>Stack</h3>
-        <p>TODO</p>
-        <h3>Result</h3>
-        <p>TODO</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="tinkering-heading">
-    <div class="section-head">
-      <h2 id="tinkering-heading">Tinkering and small automations</h2>
-    </div>
-    <p class="note">
-      Smaller than the homelab. The résumé says I keep dotfiles and scripts. It doesn't name them, and I'm not linking a repo that isn't public.
-    </p>
-    <div class="stack-grid" style="margin-top: 1rem;">
-      <article class="stack-block">
-        <p class="meta">Shell</p>
-        <h2>Dotfiles, bash, and zsh</h2>
-        <p>
-          I've spent a lot of time on bash and zsh. oh-my-zsh, aliases, functions. Neovim's config is a git repo at <code>~/.config/nvim</code>.
-        </p>
-        <p style="margin-top: 0.7rem;">
-          TODO: publish the dotfiles and the nvim repo, then put the link here. TODO: paste the aliases that are actually worth showing. I don't have them in this repo.
-        </p>
-      </article>
-      <article class="stack-block">
-        <p class="meta">Play</p>
-        <h2>Gaming scripts</h2>
-        <p>
-          Scripts I wrote while messing with games. That's all I'm willing to say until I write the rest down.
-        </p>
-        <p style="margin-top: 0.7rem;">
-          TODO: which games, what the scripts do, and a link if any of them can be public. None of that is in this repo or the résumé.
-        </p>
-      </article>
     </div>
   </section>
 

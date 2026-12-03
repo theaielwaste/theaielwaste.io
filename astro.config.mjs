@@ -47,7 +47,15 @@ function rehypeWrapTables() {
 export default defineConfig({
   site: 'https://theaielwaste.io',
   trailingSlash: 'always',
-  integrations: [mdx(), sitemap()],
+  redirects: {
+    '/ddifm': '/projects/dont-do-it-for-me/',
+  },
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => !page.includes('/ddifm/'),
+    }),
+  ],
   markdown: {
     processor: unified({
       rehypePlugins: [rehypeWrapTables, rehypeSponsoredLinks],
