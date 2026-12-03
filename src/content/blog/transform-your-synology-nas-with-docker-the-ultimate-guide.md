@@ -1,7 +1,7 @@
 ---
 title: "Transform Your Synology NAS with Docker: The Ultimate Guide"
 description: "Learn how to properly run Docker, docker compose, and media automation on Synology—with performance, stability, and future-proof design."
-pubDate: 2025-10-19
+pubDate: 2026-12-03
 tags:
   - Synology
   - Docker
