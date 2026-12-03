@@ -1,7 +1,7 @@
 ---
 title: "How the media stack is wired on my DS218+"
 description: "The media path on my Synology DS218+ — Prowlarr, Sonarr, Radarr, Bazarr, qBittorrent, Plex, and Tautulli — assuming the Docker guide’s compose and permissions setup."
-pubDate: 2026-12-03
+pubDate: 2026-10-08
 tags:
   - Synology
   - Docker

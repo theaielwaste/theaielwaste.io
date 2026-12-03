@@ -1,7 +1,7 @@
 ---
 title: "My zsh setup: automating my shell"
 description: "Stub. bash, zsh, oh-my-zsh, aliases, and a Neovim config in git. Waiting on the real dotfiles."
-pubDate: 2026-12-03
+pubDate: 2026-11-05
 tags:
   - automation
   - zsh

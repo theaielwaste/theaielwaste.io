@@ -1,7 +1,7 @@
 ---
 title: "Triple-booting a MacBook Pro with macOS, Windows, and Arch using rEFInd"
 description: "Draft. Around 2012–2013 I put macOS, Windows, and Arch on a MacBook Pro 15-inch, Early 2011, with a rEFInd menu that showed up on its own."
-pubDate: 2026-12-03
+pubDate: 2026-11-10
 tags:
   - macOS
   - Windows

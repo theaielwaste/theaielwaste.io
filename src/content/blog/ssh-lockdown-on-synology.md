@@ -1,7 +1,7 @@
 ---
 title: "Locking down SSH on the DS218+"
 description: "Key-based SSH on DSM, no port forward, and a firewall rule that allows the SSH port from a single address."
-pubDate: 2026-12-03
+pubDate: 2026-10-16
 tags:
   - Synology
   - security

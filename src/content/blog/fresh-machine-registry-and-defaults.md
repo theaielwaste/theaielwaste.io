@@ -1,7 +1,7 @@
 ---
 title: "Scripting macOS defaults and Windows Registry tweaks for a fresh machine setup"
 description: "Stub. Registry tweaks and macOS defaults for a new machine. The actual keys and domains aren't written down yet."
-pubDate: 2026-12-03
+pubDate: 2026-11-08
 tags:
   - automation
   - macOS

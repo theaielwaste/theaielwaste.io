@@ -1,7 +1,7 @@
 ---
 title: "SABnzbd permission denied on /data/usenet"
 description: "SABnzbd on the DS218+ could not write its download folders. The mount was already read-write. The host directory was not owned by the container user. chmod 777 was not the fix."
-pubDate: 2026-12-03
+pubDate: 2026-10-25
 tags:
   - SABnzbd
   - Synology

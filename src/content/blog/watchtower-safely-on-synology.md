@@ -1,7 +1,7 @@
 ---
 title: "Setting up Watchtower safely on a Synology NAS"
 description: "How I add nickfedor/watchtower to the DS218+ compose stack: the real Docker socket, no published ports, and updates only for the containers I label."
-pubDate: 2026-12-03
+pubDate: 2026-10-18
 tags:
   - Watchtower
   - Docker

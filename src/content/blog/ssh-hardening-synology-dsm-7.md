@@ -1,7 +1,7 @@
 ---
 title: "Hardening SSH on Synology DSM 7.2"
 description: "Key login from WSL, why DSM's sshd wants ChallengeResponseAuthentication, and a firewall that allows one desktop then denies SSH. Check the config before you restart sshd, and keep a second session open."
-pubDate: 2026-12-03
+pubDate: 2026-10-11
 tags:
   - Synology
   - SSH
