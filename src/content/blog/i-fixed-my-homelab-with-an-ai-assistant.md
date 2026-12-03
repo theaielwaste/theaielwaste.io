@@ -6,7 +6,7 @@ tags:
   - Synology
   - Docker
   - homelab
-draft: true
+draft: false
 ---
 
 The night of December 2 into December 3, 2026, I was moving my old Synology Docker guide onto this site. Most of that old post was written by an AI years ago, and I hadn't proofread it well, so before the new copy went up I asked an AI assistant to fact-check it.
