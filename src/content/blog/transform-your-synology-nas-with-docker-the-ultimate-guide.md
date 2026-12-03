@@ -918,20 +918,21 @@ services:
       - ${DOCKERCONFDIR}/qbittorrent:/config
       - ${DOCKERSTORAGEDIR}/torrents:/data/torrents
 
-# Seerr (Overseerr's successor). Ignores PUID/PGID. Runs as UID 1000.
-# init: true so the process can be reaped. Config is /app/config, not /config.
+# Seerr (Overseerr's successor). hotio image, same IDs as the rest of the stack.
   seerr:
     container_name: seerr
-    image: ghcr.io/seerr-team/seerr:latest
-    init: true
+    image: ghcr.io/hotio/seerr
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     ports:
       - 5055:5055
     environment:
+      - PUID=${PUID}
+      - PGID=${PGID}
+      - UMASK=002
       - TZ=${TZ}
     volumes:
-      - ${DOCKERCONFDIR}/seerr:/app/config
+      - /volume1/docker/appdata/seerr:/config
       
 # Tautulli
 # mkdir -p /volume1/docker/tautulli 
@@ -1010,7 +1011,7 @@ A few things that file is specific about:
 - **PUID 1027 / PGID 65536** are this DS218+, from `id <username>`. Run that command. Don't copy the numbers onto a different NAS and expect them to match.
 - **Readarr** was retired in June 2025. It isn't here.
 - **Huntarr** isn't here either. It was pulled in February 2026 after an API-key leak. If you ran it, rotate the *arr API keys it had.
-- **Seerr** replaces Overseerr. The image is `ghcr.io/seerr-team/seerr`. It runs as UID 1000, wants `init: true`, stores config at `/app/config`, and ignores `PUID`/`PGID`.
+- **Seerr** replaces Overseerr. The image is `ghcr.io/hotio/seerr`, on port 5055, with `PUID`/`PGID`/`UMASK`/`TZ`. On this NAS that is PUID `1027` and PGID `65536`. Config is `/volume1/docker/appdata/seerr` mounted at `/config`.
 - **Plex** is `linuxserver/plex` with `PLEX_CLAIM` and `VERSION`. `network_mode: host` means a `ports:` list does nothing.
 - **qBittorrent's web UI is 8090** in `.env` and in the port mapping. Those two have to agree with `WEBUI_PORT`.
 - Media and downloads are both under **`/volume1/data`**, so hardlinks work. Pin image tags when you can. `:latest` will not roll back to yesterday.
@@ -2806,9 +2807,10 @@ Example:
     ├── sonarr/
     ├── radarr/
     ├── qbittorrent/
-    ├── plex/
-    └── seerr/
+    └── plex/
 ```
+
+Seerr's config is not in that tree. It is `/volume1/docker/appdata/seerr`, mounted at `/config`.
 
 Why this is smart:  
 ✅ Anything in `/config` is **gold** — it must be backed up  
@@ -2820,7 +2822,7 @@ Why this is smart:
 
 #### 📁 `/volume1/docker/<app>/` — app settings, not the library
 
-In the compose file, `DOCKERCONFDIR=/volume1/docker` and the mount is `${DOCKERCONFDIR}/sonarr:/config`. On disk that is `/volume1/docker/sonarr`, not an `appdata` folder and not `/volume1/data`.
+In the compose file, `DOCKERCONFDIR=/volume1/docker` and the mount is `${DOCKERCONFDIR}/sonarr:/config`. On disk that is `/volume1/docker/sonarr`, not `/volume1/data`. Seerr is the odd path: `/volume1/docker/appdata/seerr` mounted at `/config`.
 
 ```
 /volume1/docker/
@@ -2828,7 +2830,8 @@ In the compose file, `DOCKERCONFDIR=/volume1/docker` and the mount is `${DOCKERC
     ├── radarr/
     ├── qbittorrent/
     ├── plex/
-    └── seerr/
+    └── appdata/
+        └── seerr/
 ```
 
 The library does not go here. Media and downloads are `/volume1/data`.
@@ -3960,8 +3963,8 @@ If Plex, Sonarr, Radarr, qBittorrent, and Bazarr all access the same `/media` or
 
 Use the same PGID on every LinuxServer service. On this DS218+ that is `65536`, from `id <username>`. The `users` group is often `100` on Synology. It is not the number this box uses. Copying `100` because a guide said "users" is how the permissions drift.
 
-✅ Same PUID and PGID on Sonarr, Radarr, Bazarr, qBittorrent, and Plex  
-✅ Seerr is the exception: it runs as UID 1000 and ignores PUID/PGID
+✅ Same PUID and PGID on Sonarr, Radarr, Bazarr, qBittorrent, Plex, and Seerr  
+✅ Seerr is `ghcr.io/hotio/seerr`. It takes those same `PUID` and `PGID` values. On this NAS, `1027` and `65536`.
 
 ---
 
@@ -5976,9 +5979,9 @@ Keep all app brains in one place for sanity and backups:
   ├── sonarr/
   ├── radarr/
   ├── qbittorrent/
-  ├── seerr/
   ├── plex/
   └── npm/
+/volume1/docker/appdata/seerr/   ← Seerr config, mounted at /config
 ```
 
 Rules of thumb:
@@ -6303,8 +6306,8 @@ Example:
     ├── radarr/
     ├── qbittorrent/
     ├── plex/
-    ├── seerr/
     └── npm/
+/volume1/docker/appdata/seerr/    ← hotio Seerr, mounted at /config
 ```
 
 **Why this structure is perfect:**  
@@ -12453,7 +12456,6 @@ Here’s a clean, scalable layout you can use or adapt:
 │   ├── sonarr/
 │   ├── radarr/
 │   ├── prowlarr/
-│   ├── seerr/
 │   ├── qbittorrent/
 │   ├── sabnzbd/
 │   ├── plex/
