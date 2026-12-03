@@ -9,6 +9,12 @@ interface Crumb {
   href: string;
 }
 
+interface PageFavicon {
+  svg: string;
+  png32: string;
+  appleTouch: string;
+}
+
 interface Props {
   title: string;
   description: string;
@@ -16,6 +22,7 @@ interface Props {
   imageAlt?: string;
   imageWidth?: number;
   imageHeight?: number;
+  favicon?: PageFavicon;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
   modifiedTime?: Date;
@@ -32,6 +39,7 @@ const {
   imageAlt = 'Andrew Bell, Technical Support Engineer and Automation Specialist',
   imageWidth,
   imageHeight,
+  favicon,
   ogType = 'website',
   publishedTime,
   modifiedTime,
@@ -88,10 +96,20 @@ const json = blocks.length ? JSON.stringify(blocks.length === 1 ? blocks[0] : bl
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical.href} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {favicon ? (
+      <>
+        <link rel="icon" href={favicon.svg} type="image/svg+xml" />
+        <link rel="icon" href={favicon.png32} type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href={favicon.appleTouch} sizes="180x180" />
+      </>
+    ) : (
+      <>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      </>
+    )}
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} — blog`} href="/rss.xml" />
