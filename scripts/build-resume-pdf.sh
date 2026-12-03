@@ -19,7 +19,12 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   fi
   sleep 0.2
 done
-google-chrome --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
+# Chrome often stays open after the PDF is written. timeout lets the script finish.
+timeout 25 google-chrome --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer \
   --print-to-pdf="${root}/public/resume.pdf" \
-  "http://127.0.0.1:${port}/resume/"
+  "http://127.0.0.1:${port}/resume/" || true
+if [[ ! -s "${root}/public/resume.pdf" ]]; then
+  echo "PDF was not written" >&2
+  exit 1
+fi
 echo "wrote ${root}/public/resume.pdf"

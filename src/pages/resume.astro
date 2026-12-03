@@ -46,25 +46,39 @@ const skills = [
       <li><a href={site.github}>github.com/theaielwaste</a></li>
     </ul>
 
-    <h2>Professional summary</h2>
+    <h2>Summary</h2>
     <p>
-      Technical Support Engineer &amp; Automation Specialist with a Computer Science background and 10+ years
-      of hands-on experience across macOS, Windows, and Linux. Strong in Docker orchestration, Synology
-      administration, Cloudflare Tunnels, and troubleshooting complex system issues. Known for
-      building automation workflows, improving reliability, and resolving technical problems quickly and clearly.
-      Seeking a hybrid Technical Support + Automation role where I can apply deep technical curiosity and
-      practical engineering skills.
+      I like figuring out how things work, then automating the part I'd otherwise do twice. Support is how I use that: Mac, Windows, Linux, and a homelab I run myself. I've been tinkering since DOSKEY macros, I have a CS degree from the University of Iowa, and I want a support and automation job.
     </p>
 
-    <h2>Hands-on work</h2>
-    <p class="when">Not a job. The homelab, the scripts, and support-style work on my own machines.</p>
+    <h2>Work experience</h2>
+    <h3>Bar Manager</h3>
+    <p class="when">Redmond's Ale House, Chicago, IL (Wrigleyville) · 2005 – 2011</p>
     <ul>
-      <li>Provide cross-platform technical support and system optimization (macOS, Windows, Linux), resolving issues quickly and improving device reliability and workflow efficiency.</li>
-      <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
-      <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
-      <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
-      <li>Publish a few services with Cloudflare Tunnel so I don't have to forward ports to the NAS.</li>
-      <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
+      <li>Ran the bar day to day: staff, the money, and the floor.</li>
+      <li>Set up and programmed the point-of-sale system: menu items, prices, and add-ons.</li>
+      <li>Around 2007, built a PHP and HTML site with a database to track party bookings and headcounts.</li>
+      <li>Started the bar's email list from scratch and grew it to about 25,000 people by 2011. Birthday-month emails offered a free party, mail merge sent the invites, and that brought in party bookings.</li>
+      <li>Designed the full restaurant menu: layout, type, and a file ready to print.</li>
+    </ul>
+
+    <h2>Projects</h2>
+    <h3><a href="/projects/">Homelab and Docker</a></h3>
+    <p class="when">Synology DS218+, Container Manager</p>
+    <ul>
+      <li>Run a Docker media stack on the NAS: Plex, Sonarr, Radarr, and the rest of the arr apps.</li>
+      <li>Publish a few HTTP names with a Cloudflare Tunnel so the router stays closed. I used Tailscale before. I don't run it now.</li>
+      <li>Let Watchtower update only the containers I label.</li>
+    </ul>
+    <h3><a href="/">theaielwaste.io</a></h3>
+    <p class="when">Astro, Cloudflare Workers</p>
+    <ul>
+      <li>Built this site in Astro. A git push deploys it on Cloudflare Workers.</li>
+    </ul>
+    <h3>Shell and dotfiles</h3>
+    <p class="when">Bash, Zsh, PowerShell</p>
+    <ul>
+      <li>Automated the shell with aliases, functions, and dotfiles in Bash, Zsh, and PowerShell.</li>
     </ul>
 
     <h2>Education</h2>
@@ -74,15 +88,6 @@ const skills = [
     <h2>Skills</h2>
     <ul class="skill-cloud">
       {skills.map((skill) => <li>{skill}</li>)}
-    </ul>
-
-    <h2>Projects</h2>
-    <h3><a href="/projects/">Homelab &amp; Docker Environment</a></h3>
-    <p>Built and maintain a full homelab stack including Docker orchestration, a Synology NAS, and Cloudflare Tunnel for remote HTTP.</p>
-    <ul>
-      <li>Configured Cloudflare Tunnels and DNS routing for secure external access. I used Tailscale before. I don't run it now.</li>
-      <li>Automated service workflows and device configurations using custom scripts.</li>
-      <li>Full documentation (PDF): LinkedIn Featured — Homelab Architecture.</li>
     </ul>
   </article>
 </BaseLayout>
