@@ -71,8 +71,14 @@ const compose = [
     </div>
     <div class="stack-grid">
       <article class="stack-block case-study">
-        <p class="meta">In progress · Neovim · git</p>
-        <h2><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+        <div class="ddifm-card-top">
+          <img class="ddifm-card-icon" src="/brand/ddifm/ddifm-icon.svg" width="52" height="52" alt="" />
+          <img class="ddifm-card-icon ddifm-card-icon--on-dark" src="/brand/ddifm/ddifm-icon-on-dark.svg" width="52" height="52" alt="" />
+          <div>
+            <p class="meta">In progress · Neovim · git</p>
+            <h2><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+          </div>
+        </div>
         <h3>What it is</h3>
         <p>
           A SKILL.md, a system prompt you paste into a chatbot, and an optional Python MCP server. I'm building them so the chatbot teaches Neovim and git instead of doing the commands for you.

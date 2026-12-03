@@ -849,6 +849,58 @@ a {
   margin: 0.15rem 0 0.4rem;
 }
 
+.ddifm-lockup {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  margin: 0.2rem 0 1.15rem;
+}
+
+.ddifm-card-top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.stack-block .ddifm-card-top h2 {
+  margin: 0;
+}
+
+.ddifm-card-icon {
+  display: block;
+  width: 3.25rem;
+  height: 3.25rem;
+  flex: none;
+}
+
+.ddifm-lockup.ddifm-lockup--on-dark,
+.ddifm-card-icon.ddifm-card-icon--on-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .ddifm-lockup:not(.ddifm-lockup--on-dark),
+:root[data-theme="dark"] .ddifm-card-icon:not(.ddifm-card-icon--on-dark) {
+  display: none;
+}
+
+:root[data-theme="dark"] .ddifm-lockup--on-dark,
+:root[data-theme="dark"] .ddifm-card-icon--on-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ddifm-lockup:not(.ddifm-lockup--on-dark),
+  :root:not([data-theme="light"]) .ddifm-card-icon:not(.ddifm-card-icon--on-dark) {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .ddifm-lockup--on-dark,
+  :root:not([data-theme="light"]) .ddifm-card-icon--on-dark {
+    display: block;
+  }
+}
+
 .building h2 a,
 .case-study h2 a {
   color: inherit;
@@ -1148,6 +1200,16 @@ a {
   .resume-sheet a {
     color: #1c1412;
     text-decoration: none;
+  }
+
+  .ddifm-lockup--on-dark,
+  .ddifm-card-icon--on-dark {
+    display: none !important;
+  }
+
+  .ddifm-lockup:not(.ddifm-lockup--on-dark),
+  .ddifm-card-icon:not(.ddifm-card-icon--on-dark) {
+    display: block !important;
   }
 }
 
