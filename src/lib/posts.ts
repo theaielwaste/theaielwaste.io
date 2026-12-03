@@ -1,4 +1,4 @@
-import type { CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -25,6 +25,19 @@ export function isVisible(post: Post) {
 
 export function byDateDesc(a: Post, b: Post) {
   return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+}
+
+/**
+ * Published posts for one project, newest first.
+ * `isPublic` drops drafts and future `pubDate`s, same as the blog, RSS, and sitemap.
+ */
+export async function publicPostsWithTag(tag: string) {
+  const needle = tag.toLowerCase();
+  const posts = await getCollection(
+    'blog',
+    (post) => isPublic(post) && post.data.tags.some((item) => item.toLowerCase() === needle),
+  );
+  return posts.sort(byDateDesc);
 }
 
 export function formatDate(date: Date) {

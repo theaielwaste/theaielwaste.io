@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../data/site';
+import { publicPostsWithTag } from '../lib/posts';
+
+const latestJourney = (await publicPostsWithTag(site.dontDoItTag))[0];
 
 const crumbs = [
   { name: 'Home', href: '/' },
@@ -10,16 +13,17 @@ const crumbs = [
 
 <BaseLayout
   title="Now · Andrew Bell"
-  description="December 2026: Andrew is on the DS218+ stack, this site's deploy, shell dotfiles, and a faceless video pipeline."
+  description="December 2026: Andrew is writing dont-do-it-for-me, a Neovim and git tutor, alongside the DS218+ stack, this site's deploy, and shell dotfiles."
   crumbs={crumbs}
 >
   <p class="crumbs"><a href="/">Home</a> / Now</p>
   <p class="kicker">Updated December 2026</p>
   <h1>Now</h1>
   <p class="lede">
-    December 2026. Still automating the chores: a stack that runs, a shell that types less, and notes I haven't published.
+    December 2026. Still automating the chores: a stack that runs, a shell that types less, notes I haven't published, and a Neovim and git tutor I'm still writing.
   </p>
   <ul class="stack-row" style="margin-top: 1.2rem;" aria-label="Tools in use">
+    <li>Neovim</li>
     <li>Python</li>
     <li>Bash</li>
     <li>cron</li>
@@ -29,6 +33,20 @@ const crumbs = [
     <li>AI agents</li>
   </ul>
   <div class="stack-grid" style="margin-top: 1.4rem;">
+    <article class="stack-block">
+      <p class="meta">Currently building</p>
+      <h2>dont-do-it-for-me</h2>
+      <p>
+        I'm writing a Neovim and git tutor that teaches the step instead of doing it. v1 isn't finished.
+        The repo is <a href={site.dontDoIt}>dont-do-it-for-me</a>.
+        {latestJourney && (
+          <>
+            {' '}
+            The latest note is <a href={`/blog/${latestJourney.id}/`}>{latestJourney.data.title}</a>.
+          </>
+        )}
+      </p>
+    </article>
     <article class="stack-block">
       <p class="meta">Homelab</p>
       <h2>DS218+ and arr-compose</h2>

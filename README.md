@@ -37,6 +37,7 @@ The post body starts here.
 
 - `title`, `description`, and `pubDate` are required.
 - `tags` is a list of short labels. Each tag gets a page under `/blog/tags/`.
+- Tag a post `dont-do-it-for-me` to attach it to that project. A production build lists published notes on the project card, and the homepage and `/now/` link the newest one. Drafts and future dates stay off those spots, the same way they stay off the blog. With no published note, those links and the notes list are left out.
 - `draft: true` keeps the post out of the production HTML, the sitemap, and `/rss.xml`. Set it to `false` when it should publish. Omit it to publish.
 - A post with `draft: false` and a `pubDate` still in the future is also left out. `astro build` compares `pubDate` to the build clock, in UTC. YAML dates without a time are midnight UTC. The post is included on the first production build at or after that instant: routes, the blog index, tag pages, the sitemap, and `/rss.xml`. `astro dev` still shows it, under Scheduled. That is how `sudo-e-on-synology` (2026-12-10) stays unpublished until a build on or after that date.
 - `updatedDate`, `image`, and `imageAlt` are optional. `image` is a path in `public/`, such as `/images/blog/my-post/hero.png`.
@@ -47,10 +48,10 @@ The post body starts here.
 
 | Path | Page |
 | --- | --- |
-| `/` | Short pitch, hire-me link, featured guide |
+| `/` | Short pitch, hire-me link, the dont-do-it-for-me card, featured guide |
 | `/about/` | Summary, work, education, skills |
-| `/projects/` | Case studies and the homelab diagram |
-| `/now/` | What I’m working on, dated |
+| `/projects/` | Case studies, dont-do-it-for-me first, and the homelab diagram |
+| `/now/` | What I’m working on, dated, including dont-do-it-for-me |
 | `/uses/` | Hardware and software I actually use |
 | `/blog/` | Posts and tags |
 | `/resume/` | HTML résumé and PDF download |

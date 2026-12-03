@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomelabDiagram from '../components/HomelabDiagram.astro';
 import { site } from '../data/site';
+import { formatDate, publicPostsWithTag } from '../lib/posts';
+
+const journey = await publicPostsWithTag(site.dontDoItTag);
 
 const crumbs = [
   { name: 'Home', href: '/' },
@@ -27,14 +30,14 @@ const compose = [
 
 <BaseLayout
   title="Projects · Andrew Bell"
-  description="Projects Andrew Bell automated: a Synology media stack, git-push deploy for this site, a faceless video pipeline, and a MacBook Pro triple-booted with rEFInd."
+  description="Projects Andrew Bell automated, plus dont-do-it-for-me, a Neovim and git tutor he is still writing. Also a Synology media stack, git-push deploy for this site, a faceless video pipeline, and a MacBook Pro triple-booted with rEFInd."
   crumbs={crumbs}
 >
   <p class="crumbs"><a href="/">Home</a> / Projects</p>
   <p class="kicker">Automation</p>
   <h1>Projects</h1>
   <p class="lede">
-    Things I got tired of doing by hand. If the résumé or a repo doesn't name the script, the card says TODO. I'm not making one up.
+    Things I got tired of doing by hand. The first card is the one I'm still writing. If the résumé or a repo doesn't name the script, the card says TODO. I'm not making one up.
   </p>
 
   <section class="section" aria-labelledby="principles-heading">
@@ -70,6 +73,35 @@ const compose = [
       <h2 id="cases-heading">Case studies</h2>
     </div>
     <div class="stack-grid">
+      <article class="stack-block case-study">
+        <p class="meta">Currently building · Neovim · git</p>
+        <h2>dont-do-it-for-me</h2>
+        <h3>What I want from it</h3>
+        <p>
+          A chatbot that teaches Neovim and git instead of doing the step for me. Any chatbot. I want the command explained, not run.
+        </p>
+        <h3>Where v1 is</h3>
+        <p>
+          Drop-in pieces: a SKILL.md, a system prompt I can paste, an optional small Python MCP server, and setup scripts for WSL, macOS, and Linux. I'm writing those now. v1 isn't finished.
+        </p>
+        <p style="margin-top: 0.8rem;">
+          <a href={site.dontDoIt}>github.com/theaielwaste/dont-do-it-for-me</a>
+        </p>
+        {journey.length > 0 && (
+          <>
+            <h3>Notes</h3>
+            <ul>
+              {journey.map((post) => (
+                <li>
+                  <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                  <span class="meta"> · {formatDate(post.data.pubDate)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </article>
+
       <article class="stack-block case-study">
         <p class="meta">Automation · Homelab</p>
         <h2>Synology media stack</h2>

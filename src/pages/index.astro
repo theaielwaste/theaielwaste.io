@@ -2,10 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { personId, site, websiteId } from '../data/site';
-import { byDateDesc, formatDate, isPublic } from '../lib/posts';
+import { byDateDesc, formatDate, isPublic, publicPostsWithTag } from '../lib/posts';
 
 const posts = (await getCollection('blog', isPublic)).sort(byDateDesc);
 const guide = posts.find((post) => post.id.startsWith('transform-your-synology'));
+const latestJourney = (await publicPostsWithTag(site.dontDoItTag))[0];
 
 const person = {
   '@context': 'https://schema.org',
@@ -24,7 +25,7 @@ const person = {
     '@type': 'CollegeOrUniversity',
     name: 'University of Iowa',
   },
-  sameAs: [site.github, site.linkedin, site.homelab],
+  sameAs: [site.github, site.linkedin, site.homelab, site.dontDoIt],
   knowsAbout: [
     'Automation',
     'Technical support',
@@ -35,6 +36,8 @@ const person = {
     'Zsh',
     'PowerShell',
     'Technical documentation',
+    'Neovim',
+    'Git',
   ],
 };
 
@@ -72,6 +75,27 @@ const website = {
       <p class="role">I love to figure out how things work.</p>
     </div>
   </section>
+
+  <section class="section" style="margin-top: 1.5rem;" aria-labelledby="building-heading">
+    <div class="section-head">
+      <h2 id="building-heading">Currently building</h2>
+    </div>
+    <article class="stack-block">
+      <h3 style="font-family: var(--serif); font-size: 1.7rem; letter-spacing: -0.03em; margin: 0 0 0.45rem;">
+        dont-do-it-for-me
+      </h3>
+      <p>I'm writing a Neovim and git tutor that teaches the step instead of doing it for me.</p>
+      <p style="margin-top: 0.9rem;">
+        <a href={site.dontDoIt}>github.com/theaielwaste/dont-do-it-for-me</a>
+      </p>
+      {latestJourney && (
+        <p style="margin-top: 0.6rem;">
+          <a href={`/blog/${latestJourney.id}/`}>{latestJourney.data.title}</a>
+        </p>
+      )}
+    </article>
+  </section>
+
   <p class="lede">
     Then I automate the part I'd otherwise do twice. Support is the same habit: Mac, Windows, Linux, a CS degree from Iowa, and a Synology I run at home. When something breaks I want the fix to stick, usually as a script, a cron job, or a container that already knows the steps.
     I'm looking for a job that wants both.

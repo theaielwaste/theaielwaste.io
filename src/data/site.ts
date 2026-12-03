@@ -8,6 +8,9 @@ export const site = {
   github: 'https://github.com/theaielwaste',
   githubHandle: 'theaielwaste',
   homelab: 'https://github.com/theaielwaste/homelab',
+  dontDoIt: 'https://github.com/theaielwaste/dont-do-it-for-me',
+  /** Blog tag that attaches a journey note to dont-do-it-for-me. */
+  dontDoItTag: 'dont-do-it-for-me',
   linkedin: 'https://www.linkedin.com/in/andjbell',
   location: 'Marshalltown, Iowa',
   role: 'Technical Support Engineer & Automation Specialist',
