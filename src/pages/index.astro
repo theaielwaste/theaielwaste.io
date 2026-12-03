@@ -55,9 +55,23 @@ const website = {
   description={site.description}
   jsonLd={[person, website]}
 >
-  <p class="kicker">{site.location} · Support &amp; automation</p>
-  <h1>{site.name}</h1>
-  <p class="role">I love to figure out how things work.</p>
+  <section class="hero-band">
+    <img
+      class="hero-dragon"
+      src="/brand/mark-hero.png"
+      srcset="/brand/mark-160.png 160w, /brand/mark-hero.png 336w"
+      sizes="(max-width: 700px) 96px, 168px"
+      width="168"
+      height="168"
+      alt=""
+      fetchpriority="high"
+    />
+    <div>
+      <p class="kicker">{site.location} · Support &amp; automation</p>
+      <h1>{site.name}</h1>
+      <p class="role">I love to figure out how things work.</p>
+    </div>
+  </section>
   <p class="lede">
     Then I automate the part I'd otherwise do twice. Support is the same habit: Mac, Windows, Linux, a CS degree from Iowa, and a Synology I run at home. When something breaks I want the fix to stick, usually as a script, a cron job, or a container that already knows the steps.
     I'm looking for a job that wants both.
@@ -99,7 +113,7 @@ const website = {
       </div>
       <article class="feature panel">
         {guide.data.image && (
-          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="1024" height="768" loading="lazy" decoding="async" />
+          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="960" height="720" loading="lazy" decoding="async" />
         )}
         <div class="copy">
           <p class="meta">{formatDate(guide.data.pubDate)} · Guide</p>

@@ -95,18 +95,26 @@ def write_favicon_svg(mark: Path, dest: Path) -> None:
 
 
 def write_og(mark: Image.Image, dest: Path) -> None:
-    card = Image.new("RGB", (1200, 630), BLACK)
+    card = Image.new("RGB", (1200, 630), (28, 20, 18))
     draw = ImageDraw.Draw(card)
-    draw.rectangle((0, 0, 12, 630), fill=DRAGON)
-    logo = mark.resize((280, 280), Image.Resampling.LANCZOS)
-    card.paste(logo, (64, 175))
-    name_font = ImageFont.truetype(SERIF, 78)
-    role_font = ImageFont.truetype(SERIF_ITALIC, 32)
+    # Quiet two-tone, matching the homepage band. No glow baked into the file.
+    for x in range(1200):
+        t = x / 1200
+        draw.line([(x, 0), (x, 630)], fill=(
+            int(42 + (22 - 42) * t),
+            int(28 + (20 - 28) * t),
+            int(24 + (18 - 24) * t),
+        ))
+    draw.rectangle((0, 0, 14, 630), fill=(224, 161, 90))
+    logo = mark.resize((340, 340), Image.Resampling.LANCZOS)
+    card.paste(logo, (72, 145))
+    name_font = ImageFont.truetype(SERIF, 84)
+    role_font = ImageFont.truetype(SERIF_ITALIC, 36)
     domain_font = ImageFont.truetype(SANS, 24)
-    draw.text((400, 210), "Andrew Bell", font=name_font, fill=CREAM)
-    draw.text((400, 320), "Technical Support Engineer", font=role_font, fill=EMBER)
-    draw.text((400, 368), "& Automation Specialist", font=role_font, fill=EMBER)
-    draw.text((400, 470), "theaielwaste.io", font=domain_font, fill=(215, 196, 182))
+    draw.text((460, 200), "Andrew Bell", font=name_font, fill=CREAM)
+    draw.text((460, 320), "I love to figure out", font=role_font, fill=(240, 181, 156))
+    draw.text((460, 372), "how things work.", font=role_font, fill=(240, 181, 156))
+    draw.text((460, 470), "theaielwaste.io", font=domain_font, fill=(216, 195, 180))
     dest.parent.mkdir(parents=True, exist_ok=True)
     card.save(dest, "PNG", optimize=True)
 

@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { personId, site } from '../../data/site';
-import { formatDate, isScheduled, isVisible, readingTime, relatedPosts, tagSlug } from '../../lib/posts';
+import { byDateDesc, formatDate, isScheduled, isVisible, readingTime, relatedPosts, tagSlug } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', isVisible);
@@ -14,7 +14,11 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const related = relatedPosts(post, await getCollection('blog', isVisible));
+const visiblePosts = (await getCollection('blog', isVisible)).sort(byDateDesc);
+const related = relatedPosts(post, visiblePosts);
+const here = visiblePosts.findIndex((item) => item.id === post.id);
+const newer = here > 0 ? visiblePosts[here - 1] : undefined;
+const older = here >= 0 && here < visiblePosts.length - 1 ? visiblePosts[here + 1] : undefined;
 const toc = headings.filter((heading) => heading.depth === 2);
 const minutes = readingTime(post.body);
 const url = new URL(`/blog/${post.id}/`, site.url).href;
@@ -81,7 +85,7 @@ const jsonLd = {
   )}
   {post.data.image && (
     <figure class="hero-image">
-      <img src={post.data.image} alt={post.data.imageAlt ?? ''} width="1024" height="768" loading="lazy" decoding="async" />
+      <img src={post.data.image} alt={post.data.imageAlt ?? ''} width="960" height="720" loading="lazy" decoding="async" />
     </figure>
   )}
   {toc.length > 2 && (
@@ -97,6 +101,15 @@ const jsonLd = {
   <article class="prose" style="margin-top: 1.6rem;">
     <Content />
   </article>
+  <nav class="post-pager" aria-label="More posts">
+    {older ? (
+      <a rel="prev" href={`/blog/${older.id}/`}><span>Older</span>{older.data.title}</a>
+    ) : <span></span>}
+    {newer ? (
+      <a rel="next" href={`/blog/${newer.id}/`}><span>Newer</span>{newer.data.title}</a>
+    ) : <span></span>}
+    <a class="pager-all" href="/blog/">All posts</a>
+  </nav>
   {related.length > 0 && (
     <section class="related" aria-labelledby="related-heading">
       <div class="section-head">

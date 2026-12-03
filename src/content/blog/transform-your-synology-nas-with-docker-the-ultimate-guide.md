@@ -8,7 +8,7 @@ tags:
   - homelab
   - automation
 draft: false
-image: /images/blog/synology-docker-guide/hero.png
+image: /images/blog/synology-docker-guide/hero.jpg
 imageAlt: "Illustration of a Synology NAS with whale-and-container icons around it."
 ---
 

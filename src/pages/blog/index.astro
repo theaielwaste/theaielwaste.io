@@ -25,6 +25,12 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
     Notes from automating a homelab, a site deploy, and a few chores I'm still writing up.
   </p>
 
+  <form class="blog-search" role="search">
+    <label for="blog-search">Search posts</label>
+    <input id="blog-search" type="search" name="q" placeholder="Title, tag, or description" autocomplete="off" enterkeyhint="search" />
+    <p id="blog-search-status" class="note" aria-live="polite"></p>
+  </form>
+
   {tags.length > 0 && (
     <ul class="tags" aria-label="Tags">
       {tags.map((tag) => (
@@ -42,7 +48,7 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
     ) : (
       <ul class="post-list">
         {published.map((post) => (
-          <li>
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
             <article class="post-card">
               <p class="meta">{formatDate(post.data.pubDate)}</p>
               <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
@@ -64,7 +70,7 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
       </p>
       <ul class="post-list">
         {scheduled.map((post) => (
-          <li>
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
             <article class="post-card">
               <p class="meta">Scheduled · {formatDate(post.data.pubDate)}</p>
               <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
@@ -86,7 +92,7 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
       </p>
       <ul class="post-list">
         {drafts.map((post) => (
-          <li>
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
             <article class="post-card">
               <p class="meta">Draft · {formatDate(post.data.pubDate)}</p>
               <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
@@ -97,4 +103,36 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
       </ul>
     </section>
   )}
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('blog-search');
+      var status = document.getElementById('blog-search-status');
+      var items = document.querySelectorAll('[data-search]');
+      if (!input || !items.length) return;
+      if (input.form) input.form.addEventListener('submit', function (event) { event.preventDefault(); });
+      function apply() {
+        var q = input.value.trim().toLowerCase();
+        var shown = 0;
+        items.forEach(function (item) {
+          var hit = !q || item.getAttribute('data-search').indexOf(q) !== -1;
+          item.hidden = !hit;
+          if (hit) shown += 1;
+        });
+        document.querySelectorAll('.post-list').forEach(function (list) {
+          var section = list.closest('section');
+          if (!section) return;
+          var any = list.querySelector('li:not([hidden])');
+          section.hidden = Boolean(q) && !any;
+        });
+        status.textContent = q ? (shown === 1 ? '1 post' : shown + ' posts') : '';
+      }
+      input.addEventListener('input', apply);
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && input.value) {
+          input.value = '';
+          apply();
+        }
+      });
+    })();
+  </script>
 </BaseLayout>

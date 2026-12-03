@@ -63,7 +63,7 @@ The published Docker guide lives at:
 
 `/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/`
 
-That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. It was imported from the WordPress post dated 2025-10-19. Wording, headings, code blocks, and checklists are preserved. The only image on that post was the featured image; it is stored at `public/images/blog/synology-docker-guide/hero.png` and is not hotlinked.
+That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. It was imported from the WordPress post dated 2025-10-19. Wording, headings, code blocks, and checklists are preserved. The only image on that post was the featured image; it is stored at `public/images/blog/synology-docker-guide/hero.jpg` and is not hotlinked.
 
 Remote HTTP on the homelab is a Cloudflare Tunnel. Tailscale isn't the current setup. Andrew used it before, and it's still a reasonable mesh for someone building their own. The homelab repo README still describes Tailscale as current. That file isn't in this repo.
 
@@ -75,7 +75,16 @@ The header mark is the dragon from the GitHub avatar (no vector file in the prof
 
 ## Résumé PDF
 
-`public/resume.pdf` is the uploaded résumé with the phone number removed. The HTML résumé at `/resume/` does not include a phone number either. Email, GitHub, and LinkedIn are the contact details on the site.
+`public/resume.pdf` is printed from the HTML résumé at `/resume/`, so the words match. There is no phone number. Email is `abell@theaielwaste.io`. Location is Marshalltown, Iowa. Remote access on the résumé is Cloudflare Tunnel. Tailscale is one past-tense line, not a current skill.
+
+Regenerate it after you edit `src/pages/resume.astro`:
+
+```bash
+npm run build
+bash scripts/build-resume-pdf.sh
+```
+
+That serves `dist/` and prints `/resume/` with Chrome. The print rules in `src/styles/global.css` drop the header, footer, and download button. The PDF is real text, not a picture of the page.
 
 ## Deploy on Cloudflare Workers
 

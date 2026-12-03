@@ -7,7 +7,7 @@ const skills = [
   'Docker',
   'Linux/macOS/Windows Administration',
   'Networking (DNS, VPN, TCP/IP)',
-  'Tailscale',
+  'Cloudflare Tunnels',
   'Automation & Scripting',
   'Bash',
   'Zsh',
@@ -35,7 +35,10 @@ const skills = [
     <a class="button" href="/resume.pdf" download>Download PDF</a>
   </div>
   <article class="resume-sheet">
-    <h1>{site.name}</h1>
+    <div class="resume-id">
+      <img class="resume-mark" src="/brand/mark-80.png" width="48" height="48" alt="" />
+      <h1>{site.name}</h1>
+    </div>
     <ul class="resume-contact">
       <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
       <li>{site.location}</li>
@@ -77,7 +80,7 @@ const skills = [
     <h3><a href="/projects/">Homelab &amp; Docker Environment</a></h3>
     <p>Built and maintain a full homelab stack including Docker orchestration, a Synology NAS, and Cloudflare Tunnel for remote HTTP.</p>
     <ul>
-      <li>Configured Cloudflare Tunnels and DNS routing for secure external access.</li>
+      <li>Configured Cloudflare Tunnels and DNS routing for secure external access. I used Tailscale before. I don't run it now.</li>
       <li>Automated service workflows and device configurations using custom scripts.</li>
       <li>Full documentation (PDF): LinkedIn Featured — Homelab Architecture.</li>
     </ul>
