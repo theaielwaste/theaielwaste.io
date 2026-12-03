@@ -53,7 +53,8 @@ The post body starts here.
 | `/now/` | What I’m working on, dated |
 | `/uses/` | Hardware and software I actually use |
 | `/blog/` | Posts and tags |
-| `/resume/` | HTML résumé and PDF download |
+| `/resume/` | HTML résumé. Download is `/resume.pdf` |
+| `/resume.pdf` | Résumé PDF. Header and homepage open this file |
 | `/contact/` | Email, GitHub, LinkedIn |
 | `/disclosure/` | Sponsored-link placeholder. No ads, no tracking. |
 | `/rss.xml` | Full-text feed of posts that are public at build time |
@@ -75,16 +76,9 @@ The header mark is the dragon from the GitHub avatar (no vector file in the prof
 
 ## Résumé PDF
 
-`public/resume.pdf` is printed from the HTML résumé at `/resume/`, so the words match. There is no phone number. Email is `abell@theaielwaste.io`. Location is Marshalltown, Iowa. Remote access on the résumé is Cloudflare Tunnel. Tailscale is one past-tense line, not a current skill.
+`public/resume.pdf` is Andrew's one-page 2026 résumé. The header and the homepage link to `/resume.pdf`, so the browser opens that file. The HTML page at `/resume/` is separate. Its download button uses the same PDF. There is no phone number on the site or in the PDF. Email is `abell@theaielwaste.io`. Location is Marshalltown, Iowa.
 
-Regenerate it after you edit `src/pages/resume.astro`:
-
-```bash
-npm run build
-bash scripts/build-resume-pdf.sh
-```
-
-That serves `dist/` and prints `/resume/` with Chrome. The print rules in `src/styles/global.css` drop the header, footer, and download button. The PDF is real text, not a picture of the page.
+`scripts/build-resume-pdf.sh` prints the HTML page over `public/resume.pdf`. Do not run it unless you mean to replace this file. `npm run build` does not run that script.
 
 ## Deploy on Cloudflare Workers
 
@@ -144,7 +138,7 @@ That covers `blog.theaielwaste.io/*` with one destination, which matches a blog 
 
 - Review every `draft: true` note in `src/content/blog/` and fill the TODOs (Radarr root folder, SABnzbd log line, SSH user and desktop address, DSM build, hostnames). Set `draft: false` only when you want it public. `sudo-e-on-synology` is already `draft: false` and waits on its date.
 - The homelab repo README still documents Tailscale as the current remote-access path. This site does not. Update that repo when you want them to match.
-- `public/resume.pdf` still lists Tailscale as current work. The HTML résumé does not. Update the PDF, or put the phone-free file back if the HTML went too far. There is still no phone number on the site.
+- `public/resume.pdf` is the 2026 résumé file. The HTML page at `/resume/` is a separate writeup and does not match it line for line. There is still no phone number on the site or in the PDF.
 - The homelab architecture PDF mentioned on the résumé (“LinkedIn Featured”) is not in this repo.
 - Automation scripts and any scraping or Google Sheets work are not in the résumé or the public repos. The projects page leaves those as TODO cards.
 - The AI-video draft does not name the channel on purpose. The projects card stays anonymous. Do not add the name or the handles until you decide it is public.

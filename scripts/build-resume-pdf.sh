@@ -1,8 +1,13 @@
 #!/usr/bin/env bash
-# Print the built /resume/ page to public/resume.pdf.
-# The PDF is the HTML résumé, so the words stay in sync.
-# Requires Google Chrome. Run after `npm run build`.
+# Print the built /resume/ page over public/resume.pdf.
+# That file is Andrew's published résumé. This replaces it.
+# Requires Google Chrome. Run after `npm run build`, and only
+# when you mean to replace public/resume.pdf. Set OVERWRITE_RESUME_PDF=1.
 set -euo pipefail
+if [[ "${OVERWRITE_RESUME_PDF:-}" != 1 ]]; then
+  echo "Refusing to replace public/resume.pdf. Set OVERWRITE_RESUME_PDF=1 to print /resume/ over it." >&2
+  exit 1
+fi
 root="$(cd "$(dirname "$0")/.." && pwd)"
 port="${PORT:-4177}"
 cd "$root"

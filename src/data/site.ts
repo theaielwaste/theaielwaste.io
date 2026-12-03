@@ -26,6 +26,6 @@ export const nav = [
   { href: '/blog/', label: 'Blog' },
   { href: '/now/', label: 'Now' },
   { href: '/uses/', label: 'Uses' },
-  { href: '/resume/', label: 'Résumé' },
+  { href: '/resume.pdf', label: 'Resume' },
   { href: '/contact/', label: 'Contact' },
 ] as const;
