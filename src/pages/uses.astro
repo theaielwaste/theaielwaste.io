@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Uses', href: '/uses/' },
+];
+---
+
+<BaseLayout
+  title="Uses · Andrew Bell"
+  description="Andrew's kit: bash, zsh, oh-my-zsh, Neovim, Docker, cron, ffmpeg, Buffer, and Cloudflare."
+  crumbs={crumbs}
+>
+  <p class="crumbs"><a href="/">Home</a> / Uses</p>
+  <p class="kicker">Tools</p>
+  <h1>Uses</h1>
+  <p class="lede">
+    What I actually tinker with. If a script isn't in a public repo, I say TODO instead of describing one I don't have.
+  </p>
+
+  <div class="stack-grid" style="margin-top: 2rem;">
+    <article class="stack-block">
+      <p class="meta">Hardware</p>
+      <h2>Synology DS218+</h2>
+      <p>
+        2-bay SHR on Btrfs. Container Manager, SMB, backups, and SSH. Configs live under <code>/volume1/docker/appdata</code>. Media and downloads share <code>/volume1/data</code>.
+        I call the DSM line 7.2 in the posts. The homelab hardware note still has the exact build as a TODO, so I'm not filling it in.
+      </p>
+      <p style="margin-top: 0.75rem;">
+        TODO: desktop model, installed RAM, and disk models.
+      </p>
+    </article>
+    <article class="stack-block">
+      <p class="meta">Automation</p>
+      <h2>Shell, schedules, and agents</h2>
+      <p>
+        Where I've tinkered: DOSKEY on DOS, PowerShell, bash, zsh, other Unix shells, AppleScript, Windows Registry settings, and macOS <code>defaults</code> / plists. I automated pieces of each. I'm not ranking them.
+      </p>
+      <ul>
+        <li><strong>Bash and zsh</strong>, with oh-my-zsh, aliases, and functions. Zsh is on the résumé. The dotfiles aren't public. TODO: link the repo, and name the aliases worth keeping.</li>
+        <li><strong>Python</strong> when a shell one-liner gets ugly. TODO: the résumé lists Bash, Zsh, and PowerShell. It doesn't name a Python script, so there's nothing to link yet.</li>
+        <li><strong>cron</strong> for the jobs I don't want to remember. Watchtower's compose schedule is the one I wrote down (<code>0 0 4 * * *</code>). TODO: any user crontab that isn't in git.</li>
+        <li><strong>Docker</strong> in Synology Container Manager. The media stack is one compose project.</li>
+        <li><strong>ffmpeg</strong> and <strong>ffprobe</strong> to join clips and check the file before it gets scheduled.</li>
+        <li><strong>Buffer</strong> for the cross-posts it can handle. One platform I still post from the phone. I'm not naming that channel here.</li>
+        <li><strong>An AI agent</strong> for the repetitive parts of that video loop. TODO: which product, and which steps I still do myself.</li>
+      </ul>
+    </article>
+    <article class="stack-block">
+      <p class="meta">Editor and remote access</p>
+      <h2>Neovim, WSL, Cloudflare</h2>
+      <ul>
+        <li><strong>Neovim</strong>. The config is a git repo at <code>~/.config/nvim</code>. On the NAS I edit root-owned files with <code>SUDO_EDITOR=nvim sudo -e</code>, so the editor doesn't save them as root. TODO: that repo isn't public.</li>
+        <li><strong>WSL</strong> on the desktop. That's where I generate SSH keys for the NAS.</li>
+        <li><strong>Cloudflare</strong> for the tunnel, DNS, and this site. <strong>Astro</strong> builds the pages.</li>
+      </ul>
+      <p style="margin-top: 0.75rem;">
+        The HTTP names I want public go through a Cloudflare Tunnel. The router doesn't forward ports. SSH stays on the LAN.
+        I've used Tailscale. It's a good mesh if you want one. I don't run it here now.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

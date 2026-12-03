@@ -7,10 +7,11 @@ tags:
   - Docker
   - Synology
   - homelab
-draft: true
+  - automation
+draft: false
 ---
 
-Draft for review. The Discord URL below is a placeholder. Do not paste a real webhook into a file you might copy around.
+The Discord URL below is a placeholder. Do not paste a real webhook into a file you might copy around.
 
 This is the DS218+ on DSM 7.2. Docker runs in Container Manager, and the stack is a Project. The compose file is `/volume1/docker/appdata/docker-compose.yml`. `.env` sets `DOCKERCONFDIR=/volume1/docker/appdata`, `PUID=1027`, `PGID=65536`, and `TZ=America/Chicago`. Files on those shares are `dockerlimited:dockergroup`.
 

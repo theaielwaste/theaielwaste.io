@@ -7,6 +7,7 @@ tags:
   - Docker
   - media
   - homelab
+  - automation
 draft: true
 ---
 
@@ -37,7 +38,7 @@ Bring the download client up before the apps that call it, and Prowlarr before y
 
 The compose file is `/volume1/docker/appdata/docker-compose.yml`. `.env` sets `DOCKERCONFDIR=/volume1/docker/appdata` and `DOCKERSTORAGEDIR=/volume1/data`. Sonarr, Radarr, Unpackerr, SABnzbd, and qBittorrent mount `${DOCKERSTORAGEDIR}:/data`. The library and the downloads are the same share, seen at the same `/data` path inside each of those containers, so the import is a hardlink or a move. No remote path mapping. If Radarr says the directory does not appear to exist inside the container, the client reported a host path (`/volume1/...`) instead of `/data/...`.
 
-`NETWORK_MODE=bridge`. That is the default bridge, so those containers do not resolve each other by name. The URL from one app to another is `192.168.4.4` plus the port. qBittorrent’s web UI is `8090`. PUID is `1027`, PGID is `65536`, owner `dockerlimited:dockergroup`, timezone `America/Chicago`.
+`NETWORK_MODE=bridge`. That is the default bridge, so those containers do not resolve each other by name. The URL from one app to another is `NAS_IP` plus the port. qBittorrent’s web UI is `8090`. PUID is `1027`, PGID is `65536`, owner `dockerlimited:dockergroup`, timezone `America/Chicago`.
 
 ## What I am not putting on the public internet
 

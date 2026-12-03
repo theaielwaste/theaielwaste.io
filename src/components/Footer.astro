@@ -7,7 +7,10 @@ import { site } from '../data/site';
     <p class="meta" style="margin: 0;">
       {site.name} · {site.location}
     </p>
-    <nav class="footer-links" aria-label="Contact">
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/now/">Now</a>
+      <a href="/uses/">Uses</a>
+      <a href="/disclosure/">Disclosure</a>
       <a href={`mailto:${site.email}`}>{site.email}</a>
       <a href={site.github}>GitHub</a>
       <a href={site.linkedin}>LinkedIn</a>

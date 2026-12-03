@@ -1,6 +1,6 @@
 ---
 title: "Tailscale, MagicDNS, and ACLs for the homelab"
-description: "How I think about Tailscale on the homelab: MagicDNS names, ACLs instead of a flat allow-all, and reaching the DS218+ without a port forward."
+description: "A past Tailscale setup. I don't run it on the homelab now. Remote HTTP is a Cloudflare Tunnel. Kept as a draft, in case a mesh is what you want."
 pubDate: 2026-12-03
 tags:
   - Tailscale
@@ -9,9 +9,11 @@ tags:
 draft: true
 ---
 
-Draft for review. The policy below is a template. It is not the live tailnet policy.
+Draft. This isn't how the homelab works now.
 
-Tailscale is the mesh in front of the homelab. The [homelab repository](https://github.com/theaielwaste/homelab) lists the devices on it: macOS, Windows, Linux, iOS, and the Synology DS218+. MagicDNS and device ACLs are the two features I actually rely on. The NAS and its containers stay reachable from those machines, and SSH is not forwarded from the router.
+I used Tailscale here for a while. I don't run it anymore. Remote HTTP is a Cloudflare Tunnel, and I SSH from the LAN. Tailscale is still a good mesh if that's what you want. The notes below are the old setup. The policy is a template, not a live tailnet.
+
+The [homelab repository](https://github.com/theaielwaste/homelab) still talks about Tailscale like it's current. That README is behind this site. TODO: update the homelab repo so they match.
 
 ## MagicDNS
 
@@ -81,7 +83,7 @@ Subnet routing is a different feature. I do not need it for “my laptop reaches
 
 ## What this is for
 
-The point of the mesh is that management stays off the public internet. DSM and SSH are reached over Tailscale (or from the LAN), not through a port forward. Cloudflare Tunnels, when I use them, are for a specific hostname and a specific service, not for the admin plane.
+When I used this, DSM and SSH stayed off a port forward. That part is still true, but the path is the LAN now, and remote HTTP is a Cloudflare Tunnel. This draft is the mesh option, not the diagram on the projects page.
 
 Before this leaves draft:
 

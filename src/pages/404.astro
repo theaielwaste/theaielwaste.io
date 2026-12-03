@@ -2,12 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="Page not found · Andrew Bell" description="That page is not on theaielwaste.io.">
+<BaseLayout title="Page not found · Andrew Bell" description="That page is not on theaielwaste.io." noindex>
   <p class="kicker">404</p>
   <h1>Not on this site</h1>
   <p class="lede">The page is missing. The writing and the homelab notes are still here.</p>
   <div class="actions">
-    <a class="button" href="/">Home</a>
+    <a class="button" href="/contact/">Hire me</a>
+    <a class="button-secondary" href="/">Home</a>
     <a class="button-secondary" href="/blog/">Blog</a>
   </div>
 </BaseLayout>

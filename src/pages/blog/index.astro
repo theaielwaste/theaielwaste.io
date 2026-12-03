@@ -1,24 +1,35 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { byDateDesc, formatDate, isVisible, tagSlug } from '../../lib/posts';
+import { byDateDesc, formatDate, isPublic, isScheduled, isVisible, tagSlug } from '../../lib/posts';
 
 const visible = (await getCollection('blog', isVisible)).sort(byDateDesc);
-const published = visible.filter((post) => !post.data.draft);
+const published = visible.filter((post) => isPublic(post));
+const scheduled = visible.filter((post) => post.data.draft !== true && isScheduled(post));
 const drafts = visible.filter((post) => post.data.draft);
 const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
 ---
 
 <BaseLayout
   title="Blog · Andrew Bell"
-  description="Notes on Docker, Synology, Tailscale, and Cloudflare Tunnels from Andrew Bell's homelab."
+  description="Andrew Bell's notes on automation, Docker on a Synology, and Cloudflare Tunnel."
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Blog', href: '/blog/' },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / Blog</p>
   <p class="kicker">Writing</p>
   <h1>Blog</h1>
   <p class="lede">
-    Practical notes from running a homelab: Docker on a Synology, Tailscale, and Cloudflare Tunnels.
+    Notes from automating a homelab, a site deploy, and a few chores I'm still writing up.
   </p>
+
+  <form class="blog-search" role="search">
+    <label for="blog-search">Search posts</label>
+    <input id="blog-search" type="search" name="q" placeholder="Title, tag, or description" autocomplete="off" enterkeyhint="search" />
+    <p id="blog-search-status" class="note" aria-live="polite"></p>
+  </form>
 
   {tags.length > 0 && (
     <ul class="tags" aria-label="Tags">
@@ -37,7 +48,7 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
     ) : (
       <ul class="post-list">
         {published.map((post) => (
-          <li>
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
             <article class="post-card">
               <p class="meta">{formatDate(post.data.pubDate)}</p>
               <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
@@ -49,6 +60,28 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
     )}
   </section>
 
+  {scheduled.length > 0 && (
+    <section class="section" aria-labelledby="scheduled-heading">
+      <div class="section-head">
+        <h2 id="scheduled-heading">Scheduled</h2>
+      </div>
+      <p class="draft-banner">
+        These posts are dated after this build. A production build leaves them out of the site, the RSS feed, and the sitemap until a later build on or after <code>pubDate</code> (UTC).
+      </p>
+      <ul class="post-list">
+        {scheduled.map((post) => (
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
+            <article class="post-card">
+              <p class="meta">Scheduled · {formatDate(post.data.pubDate)}</p>
+              <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
+              <p>{post.data.description}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
   {import.meta.env.DEV && drafts.length > 0 && (
     <section class="section" aria-labelledby="drafts-heading">
       <div class="section-head">
@@ -59,7 +92,7 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
       </p>
       <ul class="post-list">
         {drafts.map((post) => (
-          <li>
+          <li data-search={`${post.data.title} ${post.data.tags.join(' ')} ${post.data.description}`.toLowerCase()}>
             <article class="post-card">
               <p class="meta">Draft · {formatDate(post.data.pubDate)}</p>
               <h3><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h3>
@@ -70,4 +103,36 @@ const tags = [...new Set(visible.flatMap((post) => post.data.tags))].sort((a, b)
       </ul>
     </section>
   )}
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('blog-search');
+      var status = document.getElementById('blog-search-status');
+      var items = document.querySelectorAll('[data-search]');
+      if (!input || !items.length) return;
+      if (input.form) input.form.addEventListener('submit', function (event) { event.preventDefault(); });
+      function apply() {
+        var q = input.value.trim().toLowerCase();
+        var shown = 0;
+        items.forEach(function (item) {
+          var hit = !q || item.getAttribute('data-search').indexOf(q) !== -1;
+          item.hidden = !hit;
+          if (hit) shown += 1;
+        });
+        document.querySelectorAll('.post-list').forEach(function (list) {
+          var section = list.closest('section');
+          if (!section) return;
+          var any = list.querySelector('li:not([hidden])');
+          section.hidden = Boolean(q) && !any;
+        });
+        status.textContent = q ? (shown === 1 ? '1 post' : shown + ' posts') : '';
+      }
+      input.addEventListener('input', apply);
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && input.value) {
+          input.value = '';
+          apply();
+        }
+      });
+    })();
+  </script>
 </BaseLayout>

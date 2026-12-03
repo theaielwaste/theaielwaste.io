@@ -7,7 +7,7 @@ const skills = [
   'Docker',
   'Linux/macOS/Windows Administration',
   'Networking (DNS, VPN, TCP/IP)',
-  'Tailscale',
+  'Cloudflare Tunnels',
   'Automation & Scripting',
   'Bash',
   'Zsh',
@@ -24,39 +24,44 @@ const skills = [
 
 <BaseLayout
   title="About · Andrew Bell"
-  description="Technical Support Engineer and automation specialist with a B.S. in Computer Science from the University of Iowa. Freelance since 2020. Remote, USA."
+  description="Andrew Bell automates the chores he'd otherwise repeat, then uses that habit on support work. CS degree, University of Iowa. Marshalltown, Iowa."
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'About', href: '/about/' },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / About</p>
   <p class="kicker">{site.location}</p>
   <h1>About</h1>
   <div class="prose">
     <p>
-      Technical Support Engineer &amp; Automation Specialist with a Computer Science background and 10+ years
-      of hands-on experience across macOS, Windows, and Linux. Strong in Docker orchestration, Synology
-      administration, Tailscale zero-trust networking, and troubleshooting complex system issues. Known for
-      building automation workflows, improving reliability, and resolving technical problems quickly and clearly.
+      I like getting the boring parts off my plate. Shell aliases, cron, a compose file. Support work is the same habit pointed at a broken machine. Fix it, then make sure I don't have to do that exact fix by hand next time.
     </p>
     <p>
-      Seeking a hybrid Technical Support + Automation role where I can apply deep technical curiosity and
-      practical engineering skills.
+      CS degree from the University of Iowa. The public stuff is a Synology DS218+ and this site. I want a job where support and automation are the same role.
+    </p>
+    <p>
+      I'm a lifelong tinkerer. Around 2007 I planned parties at the bar where I worked, so I built a small PHP and HTML site with a database to track bookings and headcounts. I also programmed the bar's register: the menu items, the prices, and the add-ons. I started a birthday email list from scratch and it grew to about 25,000 people by 2011. Those notes offered a free party during their birthday month, mail merge sent the invites, and that was the first automation I made that brought in business. None of the code survived.
+    </p>
+    <p>
+      After that it was DOSKEY macros, then PowerShell, then bash and zsh, plus whatever Unix shell was in front of me, and AppleScript when I was on a Mac. I've scripted Windows Registry settings and macOS <code>defaults</code> (the plist preferences) for a fresh machine. The CS degree gave me the fundamentals. Curiosity taught the rest. These days the daily version is oh-my-zsh, aliases, dotfiles, and a Neovim config in git at <code>~/.config/nvim</code>. I've also messed with gaming scripts. TODO: those repos aren't public, so I'm not linking them, and I'm not listing aliases or registry keys I don't have in front of me.
     </p>
     <h2>Work</h2>
-    <p><strong>Self-Employed / Freelance</strong> · 2020 – Present<br />Technical Support Engineer &amp; Automation Specialist</p>
+    <p>No employer to list. This is the homelab, the scripts, and the support-style work I do on my own machines.</p>
     <ul>
       <li>Provide cross-platform technical support and system optimization (macOS, Windows, Linux), resolving issues quickly and improving device reliability and workflow efficiency.</li>
       <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
       <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
       <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
-      <li>Establish and maintain Tailscale mesh VPN, incorporating MagicDNS and ACLs for robust, secure, remote system access.</li>
+      <li>Publish a few services with Cloudflare Tunnel so I don't have to forward ports to the NAS.</li>
       <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
     </ul>
     <h2>Education</h2>
     <p><strong>University of Iowa</strong><br />B.S., Computer Science</p>
     <h2>How I work</h2>
     <p>
-      The public record of the homelab is the <a href={site.homelab}>homelab repository</a>: Docker on the DS218+,
-      Tailscale, and the notes that go with them. The long-form version of the Docker setup is{' '}
-      <a href={site.guidePath}>Transform Your Synology NAS with Docker</a>.
+      The <a href={site.homelab}>homelab repo</a> is the public map. Docker on the DS218+, Cloudflare Tunnel for the names I publish. The long version of the container setup is{' '}
+      <a href={site.guidePath}>the Docker guide</a>.
     </p>
   </div>
   <h2 style="font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2rem;">Skills</h2>

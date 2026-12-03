@@ -38,33 +38,53 @@ The post body starts here.
 - `title`, `description`, and `pubDate` are required.
 - `tags` is a list of short labels. Each tag gets a page under `/blog/tags/`.
 - `draft: true` keeps the post out of the production HTML, the sitemap, and `/rss.xml`. Set it to `false` when it should publish. Omit it to publish.
+- A post with `draft: false` and a `pubDate` still in the future is also left out. `astro build` compares `pubDate` to the build clock, in UTC. YAML dates without a time are midnight UTC. The post is included on the first production build at or after that instant: routes, the blog index, tag pages, the sitemap, and `/rss.xml`. `astro dev` still shows it, under Scheduled. That is how `sudo-e-on-synology` (2026-12-10) stays unpublished until a build on or after that date.
 - `updatedDate`, `image`, and `imageAlt` are optional. `image` is a path in `public/`, such as `/images/blog/my-post/hero.png`.
-- The filename becomes the URL: `src/content/blog/my-note.md` is served at `/blog/my-note/`.
+- The filename becomes the URL: `src/content/blog/my-note.md` is served at `/blog/my-note/`. Do not rename a published file. The URL is the slug.
+- A paid or affiliate link is a normal Markdown link whose title is `sponsored`: `[Example tool](https://example.com "sponsored")`. The build sets `rel="sponsored nofollow"` and the article shows a “sponsored” suffix. There is no affiliate script. `/disclosure/` is the placeholder for naming a real relationship. Do not mark a link sponsored unless it is one.
 
 ## What’s here
 
 | Path | Page |
 | --- | --- |
-| `/` | Short pitch, highlights, featured guide |
+| `/` | Short pitch, hire-me link, featured guide |
 | `/about/` | Summary, work, education, skills |
-| `/projects/` | Homelab repo and the stack |
+| `/projects/` | Case studies and the homelab diagram |
+| `/now/` | What I’m working on, dated |
+| `/uses/` | Hardware and software I actually use |
 | `/blog/` | Posts and tags |
 | `/resume/` | HTML résumé and PDF download |
 | `/contact/` | Email, GitHub, LinkedIn |
-| `/rss.xml` | Feed of published posts |
+| `/disclosure/` | Sponsored-link placeholder. No ads, no tracking. |
+| `/rss.xml` | Full-text feed of posts that are public at build time |
 | `/sitemap-index.xml` | Sitemap |
 
 The published Docker guide lives at:
 
 `/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/`
 
-That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. It was imported from the WordPress post dated 2025-10-19. Wording, headings, code blocks, and checklists are preserved. The only image on that post was the featured image; it is stored at `public/images/blog/synology-docker-guide/hero.png` and is not hotlinked.
+That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. It was imported from the WordPress post dated 2025-10-19. Wording, headings, code blocks, and checklists are preserved. The only image on that post was the featured image; it is stored at `public/images/blog/synology-docker-guide/hero.jpg` and is not hotlinked.
 
-Four other notes are drafts until Andrew reviews them. They are not in the production build.
+Remote HTTP on the homelab is a Cloudflare Tunnel. Tailscale isn't the current setup. Andrew used it before, and it's still a reasonable mesh for someone building their own. The homelab repo README still describes Tailscale as current. That file isn't in this repo.
+
+`watchtower-safely-on-synology` is published (`draft: false`, `pubDate` 2026-12-03). `sudo-e-on-synology` is `draft: false` with `pubDate` 2026-12-10, so a build before that date omits it. The other notes in `src/content/blog/` stay drafts until Andrew reviews them. Drafts are not in the production build. The AI-video note is one of those drafts. It does not name the channel. The projects page mentions the pipeline only, with no name and no account links.
+
+A sponsored link in Markdown uses the title `sponsored`, documented above. Canonical URLs use `https://theaielwaste.io` and a trailing slash. The default social image is `public/og.png` (1200×630). Per-post titles and descriptions come from the page. There is no analytics script.
+
+The header mark is the dragon from the GitHub avatar (no vector file in the profile repo). Regenerate the PNGs with `python3 scripts/build-brand.py path/to/avatar.jpg` if you replace it. That script needs Pillow and is not part of `npm run build`.
 
 ## Résumé PDF
 
-`public/resume.pdf` is the uploaded résumé with the phone number removed. The HTML résumé at `/resume/` does not include a phone number either. Email, GitHub, and LinkedIn are the contact details on the site.
+`public/resume.pdf` is printed from the HTML résumé at `/resume/`, so the words match. There is no phone number. Email is `abell@theaielwaste.io`. Location is Marshalltown, Iowa. Remote access on the résumé is Cloudflare Tunnel. Tailscale is one past-tense line, not a current skill.
+
+Regenerate it after you edit `src/pages/resume.astro`:
+
+```bash
+npm run build
+bash scripts/build-resume-pdf.sh
+```
+
+That serves `dist/` and prints `/resume/` with Chrome. The print rules in `src/styles/global.css` drop the header, footer, and download button. The PDF is real text, not a picture of the page.
 
 ## Deploy on Cloudflare Workers
 
@@ -123,7 +143,12 @@ That covers `blog.theaielwaste.io/*` with one destination, which matches a blog 
 ## TODOs for Andrew
 
 - Read the imported guide. It was copied verbatim, so a few source headings are still rough: two say “ChatGPT said:”, and one says “Next H2: GUI vs docker-compose — Which One Should You Use?”. Edit those in the Markdown file when you want them gone.
-- Review the four drafts in `src/content/blog/` and fill the TODOs (paths, hostnames, ACL shape, SSH source address, DSM version). Set `draft: false` on each one you want to publish.
-- Confirm `public/resume.pdf` looks right after the phone number was removed.
-- The homelab architecture PDF mentioned on the résumé (“LinkedIn Featured”) is not in this repo. Link it from the projects page if you want it here.
+- Review every `draft: true` note in `src/content/blog/` and fill the TODOs (Radarr root folder, SABnzbd log line, SSH user and desktop address, DSM build, hostnames). Set `draft: false` only when you want it public. `sudo-e-on-synology` is already `draft: false` and waits on its date.
+- The homelab repo README still documents Tailscale as the current remote-access path. This site does not. Update that repo when you want them to match.
+- `public/resume.pdf` still lists Tailscale as current work. The HTML résumé does not. Update the PDF, or put the phone-free file back if the HTML went too far. There is still no phone number on the site.
+- The homelab architecture PDF mentioned on the résumé (“LinkedIn Featured”) is not in this repo.
+- Automation scripts and any scraping or Google Sheets work are not in the résumé or the public repos. The projects page leaves those as TODO cards.
+- The AI-video draft does not name the channel on purpose. The projects card stays anonymous. Do not add the name or the handles until you decide it is public.
+- Shell dotfiles and `~/.config/nvim` are not in a public repo. Publishing them would be the proof behind the tinkering section. The zsh draft should not go live without that link.
+- Search Console and Bing: verify the domain with a DNS TXT record on the Cloudflare zone. This repo does not include a verification token.
 - Replace `public/og.png` if you want a different social card. Post pages use their own `image` when one is set.

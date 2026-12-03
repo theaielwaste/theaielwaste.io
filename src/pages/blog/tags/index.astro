@@ -15,7 +15,12 @@ const tags = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
 
 <BaseLayout
   title="Tags · Andrew Bell"
-  description="Topics on Andrew Bell's blog: Synology, Docker, Tailscale, Cloudflare, and homelab notes."
+  description="Topics on Andrew Bell's blog: Synology, Docker, Cloudflare, and homelab notes."
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Blog', href: '/blog/' },
+    { name: 'Tags', href: '/blog/tags/' },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Tags</p>
   <h1>Tags</h1>

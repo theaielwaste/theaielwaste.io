@@ -1,15 +1,15 @@
 ---
 title: "Editing root-owned files on Synology without breaking permissions (sudo -e)"
 description: "On the DS218+, sudo nvim can hand a file to root. sudo -e edits it and puts the original owner and mode back. sudoedit itself is not on DSM."
-pubDate: 2026-12-03
+pubDate: 2026-12-10
 tags:
   - Synology
   - permissions
   - homelab
-draft: true
+draft: false
 ---
 
-Draft for review. Paths below are this NAS. `id` on another box will not match.
+Paths below are this NAS. `id` on another box will not match.
 
 DSM 7.2 on the DS218+. The compose file is `/volume1/docker/appdata/docker-compose.yml`. `.env` has `DOCKERCONFDIR=/volume1/docker/appdata`, `PUID=1027`, `PGID=65536`, `TZ=America/Chicago`. The files under `/volume1/docker` and `/volume1/data` are owned `dockerlimited:dockergroup`. Container Manager runs the project from that compose file. I edit the file over SSH.
 

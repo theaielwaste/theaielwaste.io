@@ -1,23 +1,23 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { site } from '../data/site';
-import { byDateDesc, formatDate, isVisible } from '../lib/posts';
+import { personId, site, websiteId } from '../data/site';
+import { byDateDesc, formatDate, isPublic } from '../lib/posts';
 
-const posts = (await getCollection('blog', isVisible))
-  .filter((post) => !post.data.draft)
-  .sort(byDateDesc);
+const posts = (await getCollection('blog', isPublic)).sort(byDateDesc);
 const guide = posts.find((post) => post.id.startsWith('transform-your-synology'));
 
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': personId,
   name: site.name,
   url: site.url,
   email: site.email,
-  jobTitle: site.role,
   address: {
     '@type': 'PostalAddress',
+    addressLocality: 'Marshalltown',
+    addressRegion: 'IA',
     addressCountry: 'US',
   },
   alumniOf: {
@@ -26,35 +26,60 @@ const person = {
   },
   sameAs: [site.github, site.linkedin, site.homelab],
   knowsAbout: [
+    'Automation',
     'Technical support',
     'Docker',
     'Synology NAS',
-    'Tailscale',
     'Cloudflare Tunnels',
     'Bash',
     'Zsh',
     'PowerShell',
+    'Technical documentation',
   ],
+};
+
+const website = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': websiteId,
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  inLanguage: 'en-US',
+  publisher: { '@id': personId },
 };
 ---
 
 <BaseLayout
-  title="Andrew Bell · Technical Support & Automation"
+  title="Andrew Bell · Automation & Technical Support"
   description={site.description}
-  jsonLd={person}
+  jsonLd={[person, website]}
 >
-  <p class="kicker">{site.location} · Freelance since 2020</p>
-  <h1>{site.name}</h1>
-  <p class="role">{site.role}</p>
+  <section class="hero-band">
+    <img
+      class="hero-dragon"
+      src="/brand/mark-hero.png"
+      srcset="/brand/mark-160.png 160w, /brand/mark-hero.png 336w"
+      sizes="(max-width: 700px) 96px, 168px"
+      width="168"
+      height="168"
+      alt=""
+      fetchpriority="high"
+    />
+    <div>
+      <p class="kicker">{site.location} · Support &amp; automation</p>
+      <h1>{site.name}</h1>
+      <p class="role">I love to figure out how things work.</p>
+    </div>
+  </section>
   <p class="lede">
-    Computer Science background and 10+ years of hands-on experience across macOS, Windows, and Linux.
-    I build automation workflows, keep Docker and Synology systems reliable, and resolve technical problems quickly and clearly.
-    Looking for a hybrid technical support and automation role.
+    Then I automate the part I'd otherwise do twice. Support is the same habit: Mac, Windows, Linux, a CS degree from Iowa, and a Synology I run at home. When something breaks I want the fix to stick, usually as a script, a cron job, or a container that already knows the steps.
+    I'm looking for a job that wants both.
   </p>
   <div class="actions">
-    <a class="button" href="/resume/">Résumé</a>
-    <a class="button-secondary" href="/projects/">Homelab</a>
-    <a class="button-secondary" href={site.guidePath}>Docker guide</a>
+    <a class="button" href="/contact/">Hire me</a>
+    <a class="button-secondary" href="/projects/">View projects</a>
+    <a class="button-secondary" href="/resume/">Résumé</a>
   </div>
 
   <section class="section" aria-labelledby="highlights-heading">
@@ -64,18 +89,18 @@ const person = {
     <ol class="highlights">
       <li>
         <span class="num">01</span>
-        <h3>Cross-platform support</h3>
-        <p>macOS, Windows, and Linux. Issues resolved clearly, with the workflow left more reliable than I found it.</p>
+        <h3>If I'll do it twice</h3>
+        <p>It goes in a script, a cron line, or a compose file. An alias counts.</p>
       </li>
       <li>
         <span class="num">02</span>
-        <h3>Docker on a DS218+</h3>
-        <p>Container Manager, compose, and a media stack — Plex, Sonarr, Radarr, Pi-hole — on a Synology I administer myself.</p>
+        <h3>Then I support it</h3>
+        <p>Mac, Windows, Linux. Fixing it once is the job. Leaving a note so the next person doesn't start over is the rest of it.</p>
       </li>
       <li>
         <span class="num">03</span>
-        <h3>Zero-trust remote access</h3>
-        <p>Tailscale with MagicDNS and ACLs, plus Cloudflare Tunnels and DNS, so services stay reachable without opening the NAS to the internet.</p>
+        <h3>The homelab already runs</h3>
+        <p>arr-compose on a DS218+ grabs shows and movies. Watchtower updates the containers I labeled. Cloudflare Tunnel publishes the HTTP names I actually want public.</p>
       </li>
     </ol>
   </section>
@@ -88,7 +113,7 @@ const person = {
       </div>
       <article class="feature panel">
         {guide.data.image && (
-          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="1024" height="768" />
+          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="960" height="720" loading="lazy" decoding="async" />
         )}
         <div class="copy">
           <p class="meta">{formatDate(guide.data.pubDate)} · Guide</p>
@@ -108,17 +133,13 @@ const person = {
       <a href="/projects/">My stack</a>
     </div>
     <ul class="stack-row">
-      <li>Synology DS218+</li>
-      <li>Docker</li>
-      <li>Plex</li>
-      <li>Sonarr</li>
-      <li>Radarr</li>
-      <li>Pi-hole</li>
-      <li>Tailscale</li>
-      <li>Cloudflare Tunnels</li>
       <li>Bash</li>
-      <li>Zsh</li>
-      <li>PowerShell</li>
+      <li>Docker</li>
+      <li>cron</li>
+      <li>ffmpeg</li>
+      <li>Watchtower</li>
+      <li>Cloudflare Workers</li>
+      <li>Synology DS218+</li>
     </ul>
   </section>
 </BaseLayout>
