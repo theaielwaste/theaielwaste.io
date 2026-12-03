@@ -84,8 +84,14 @@ const website = {
 
   <section aria-labelledby="building-heading">
     <article class="stack-block building">
-      <p class="meta">Currently building</p>
-      <h2 id="building-heading"><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+      <div class="ddifm-card-top">
+        <img class="ddifm-card-icon" src="/brand/ddifm/ddifm-icon.svg" width="52" height="52" alt="" />
+        <img class="ddifm-card-icon ddifm-card-icon--on-dark" src="/brand/ddifm/ddifm-icon-on-dark.svg" width="52" height="52" alt="" />
+        <div>
+          <p class="meta">Currently building</p>
+          <h2 id="building-heading"><a href={site.ddifmPath}>dont-do-it-for-me</a></h2>
+        </div>
+      </div>
       <p>
         I'm still building a SKILL.md, a prompt you paste into a chatbot, and an optional Python MCP server so it teaches Neovim and git instead of doing it for you.
       </p>
