@@ -4,7 +4,7 @@ export const site = {
   url: 'https://theaielwaste.io',
   description:
     'Technical Support Engineer and automation specialist. Docker, Synology, Tailscale, and Cloudflare Tunnels. Freelance since 2020. Remote, USA.',
-  email: 'ajbell8880@gmail.com',
+  email: 'abell@theaielwaste.io',
   github: 'https://github.com/theaielwaste',
   githubHandle: 'theaielwaste',
   homelab: 'https://github.com/theaielwaste/homelab',
