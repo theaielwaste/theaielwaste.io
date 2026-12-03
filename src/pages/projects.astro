@@ -1,86 +1,219 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HomelabDiagram from '../components/HomelabDiagram.astro';
 import { site } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Projects', href: '/projects/' },
+];
+
+const compose = [
+  'Plex',
+  'Sonarr',
+  'Radarr',
+  'Bazarr',
+  'Prowlarr',
+  'SABnzbd',
+  'qBittorrent',
+  'Unpackerr',
+  'Seerr',
+  'Tautulli',
+  'dockerproxy',
+  'Homepage',
+  'Watchtower',
+];
 ---
 
 <BaseLayout
   title="Projects · Andrew Bell"
-  description="Homelab and Docker environment on a Synology DS218+: media services, Tailscale with MagicDNS and ACLs, Cloudflare Tunnels, and NAS administration."
+  description="Projects Andrew Bell automated: a Synology media stack, git-push deploy for this site, a faceless video pipeline, and smaller shell and mail-merge experiments."
+  crumbs={crumbs}
 >
   <p class="crumbs"><a href="/">Home</a> / Projects</p>
-  <p class="kicker">Project</p>
-  <h1>Homelab &amp; Docker environment</h1>
+  <p class="kicker">Automation</p>
+  <h1>Projects</h1>
   <p class="lede">
-    A full homelab stack: Docker orchestration, a Synology NAS, and a Tailscale zero-trust network.
-    Documented in public at <a href={site.homelab}>github.com/theaielwaste/homelab</a>.
+    Things I got tired of doing by hand. If the résumé or a repo doesn't name the script, the card says TODO. I'm not making one up.
   </p>
-  <div class="actions">
-    <a class="button" href={site.homelab}>View the repository</a>
-    <a class="button-secondary" href={site.guidePath}>Read the Docker guide</a>
-  </div>
 
-  <section class="section" aria-labelledby="stack-heading">
+  <section class="section" aria-labelledby="principles-heading">
     <div class="section-head">
-      <h2 id="stack-heading">My stack</h2>
+      <h2 id="principles-heading">How I think about automation</h2>
+    </div>
+    <ol class="highlights">
+      <li>
+        <span class="num">01</span>
+        <h3>Twice is enough</h3>
+        <p>Pulling images, deploying this site, merging a mail list, typing the same command every day. The second time, the computer should be doing it.</p>
+      </li>
+      <li>
+        <span class="num">02</span>
+        <h3>I want to see it fail</h3>
+        <p>Homepage reads container status through a socket proxy that can't change anything. Watchtower writes a log. A job that dies quietly isn't done.</p>
+      </li>
+      <li>
+        <span class="num">03</span>
+        <h3>Don't take the box down with it</h3>
+        <p>Watchtower only updates containers I labeled. The proxy can't create or delete anything. I run <code>sshd -t</code> before I restart SSH.</p>
+      </li>
+      <li>
+        <span class="num">04</span>
+        <h3>I still make the call</h3>
+        <p>An agent can hunt for a story, cut a clip, and put it on a schedule. I decide what's true and what's ok to post. Tinkering is how I notice the next chore worth handing off.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="cases-heading">
+    <div class="section-head">
+      <h2 id="cases-heading">Case studies</h2>
     </div>
     <div class="stack-grid">
-      <article class="stack-block">
-        <p class="meta">Services</p>
-        <h2>Docker on the DS218+</h2>
+      <article class="stack-block case-study">
+        <p class="meta">Automation · Homelab</p>
+        <h2>Synology media stack</h2>
+        <h3>What I stopped doing by hand</h3>
         <p>
-          Containers run under Synology Container Manager. The repository lists the services in the stack.
-          The <a href={site.guidePath}>Docker guide</a> is the write-up of how that kind of setup is built:
-          compose, PUID/PGID, folders, backups, and security.
+          Checking for new images, pasting the same indexers into every app, and SSHing in to see if a container was up.
         </p>
-        <ul>
-          <li><strong>Plex</strong> — media server</li>
-          <li><strong>Sonarr, Radarr, Bazarr, Prowlarr</strong> — TV, movies, subtitles, and indexers</li>
-          <li><strong>qBittorrent</strong> — download client</li>
-          <li><strong>Tautulli</strong> — Plex statistics</li>
-          <li><strong>Pi-hole</strong> — network DNS filtering</li>
-          <li><strong>Dozzle</strong> — live container logs</li>
-          <li><strong>Cloudflared</strong> — the tunnel connector for remote ingress</li>
+        <h3>What runs now</h3>
+        <p>
+          One Container Manager project, <strong>arr-compose</strong>, on a DS218+. Prowlarr feeds Sonarr and Radarr. Grabs land in SABnzbd or qBittorrent. Everything that needs the files mounts <code>/volume1/data</code> at <code>/data</code>, so an import can hardlink instead of copy.
+          Watchtower updates only containers labeled <code>com.centurylinklabs.watchtower.enable=true</code>. It runs at 4am.
+          Homepage never sees the Docker socket. It asks <strong>dockerproxy</strong> (linuxserver/socket-proxy), and that proxy has writes turned off.
+        </p>
+        <h3>Stack</h3>
+        <ul class="stack-row" style="margin-top: 0.6rem;">
+          {compose.map((name) => <li>{name}</li>)}
+          <li>Cloudflare Tunnel</li>
+          <li>DSM 7.2</li>
         </ul>
+        <h3>Result</h3>
+        <p>
+          Imports hardlink because it's one filesystem. The names I want public go out through a Cloudflare Tunnel. The router doesn't forward ports.
+          Dozzle, Pi-hole, and <code>cloudflared</code> are on the NAS too. They're just not in this compose file.
+          The public copy is <a href={site.homelab}>github.com/theaielwaste/homelab</a>.
+        </p>
+        <p style="margin-top: 0.8rem;">
+          I used Tailscale here for a while. It's still a good way to build a mesh if that's what you want. I don't run it on this NAS now.
+        </p>
+        <p style="margin-top: 0.8rem;"><a href={site.guidePath}>Read the Docker guide</a></p>
       </article>
 
-      <article class="stack-block">
-        <p class="meta">Tailscale</p>
-        <h2>Mesh, MagicDNS, ACLs</h2>
+      <article class="stack-block case-study">
+        <p class="meta">Automation · This site</p>
+        <h2>Git push, then the site deploys</h2>
+        <h3>What I stopped doing by hand</h3>
         <p>
-          A Tailscale mesh connects the machines I actually use: macOS, Windows, Linux, iOS, and the Synology.
-          MagicDNS names devices on the tailnet. ACLs limit who can reach what. SSH and the NAS stay on that
-          network instead of a forwarded port.
+          Updating the Docker guide in WordPress. Now I push the branch and the site builds.
+        </p>
+        <h3>What runs now</h3>
+        <p>
+          Astro writes the HTML. Wrangler hands <code>dist/</code> to Cloudflare Workers static assets. There's no Worker script and no Cloudflare adapter in the Astro config.
+          I imported the guide from the WordPress post dated 2025-10-19 and stored the image here.
+          A production build skips drafts, and it skips anything dated after the build. Those stay out of the HTML, the sitemap, and the RSS feed.
+        </p>
+        <h3>Stack</h3>
+        <ul class="stack-row" style="margin-top: 0.6rem;">
+          <li>Astro</li>
+          <li>Markdown</li>
+          <li>Wrangler</li>
+          <li>Cloudflare Workers static assets</li>
+        </ul>
+        <h3>Result</h3>
+        <p>
+          The guide lives at <a href={site.guidePath}>its own URL</a>. TODO: I didn't write down the first green deploy, or the day I pulled the old WordPress redirect.
         </p>
       </article>
 
-      <article class="stack-block">
-        <p class="meta">Cloudflare Tunnels</p>
-        <h2>DNS and remote ingress</h2>
+      <article class="stack-block case-study">
+        <p class="meta">Automation · Video</p>
+        <h2>A faceless short-video pipeline</h2>
+        <h3>What I stopped doing by hand</h3>
         <p>
-          Cloudflare Tunnels and DNS provide secure external access. <code>cloudflared</code> makes outbound
-          connections from the NAS, so a published hostname does not require a port forward to DSM or SSH.
-          Which names are public is a per-service choice, not a default.
+          Making each short from scratch. Most days the same loop runs: find a story, write it, cut it, check it, schedule it.
+        </p>
+        <h3>What runs now</h3>
+        <p>
+          A faceless channel of AI reenactments, storytelling niche, no name on this page. An agent does the hunt, the script, the clips, and an ffmpeg check. Buffer schedules the posts it can. I still look at the frames. One platform gets posted from my phone because the scheduler kept getting flagged there.
+        </p>
+        <h3>Stack</h3>
+        <ul class="stack-row" style="margin-top: 0.6rem;">
+          <li>AI agent</li>
+          <li>ffmpeg</li>
+          <li>ffprobe</li>
+          <li>Buffer</li>
+        </ul>
+        <h3>Result</h3>
+        <p>
+          It's been running a few weeks. The write-up is still a draft. This card doesn't name the channel or link the accounts.
+          TODO: publish that draft when I'm willing to put the name on it.
         </p>
       </article>
 
-      <article class="stack-block">
-        <p class="meta">Synology</p>
-        <h2>DS218+</h2>
+      <article class="stack-block case-study">
+        <p class="meta">Not in the résumé</p>
+        <h2>Data scraping</h2>
+        <h3>Manual work it would remove</h3>
+        <p>TODO</p>
+        <h3>What it automates</h3>
         <p>
-          A 2-bay DS218+ with SHR on Btrfs. Day to day that means Container Manager, storage, backups,
-          permissions, SMB shares, and keeping an eye on the box. The{' '}
-          <a href={site.guidePath}>Docker guide</a> is the long version of the container side.
+          TODO: the résumé, this repo, and the homelab repo don't describe a scraping project or a Google Sheets setup. I'm leaving the card empty until I write that down.
+        </p>
+        <h3>Stack</h3>
+        <p>TODO</p>
+        <h3>Result</h3>
+        <p>TODO</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="tinkering-heading">
+    <div class="section-head">
+      <h2 id="tinkering-heading">Tinkering and small automations</h2>
+    </div>
+    <p class="note">
+      Smaller than the homelab. The résumé says I keep dotfiles and scripts. It doesn't name them, and I'm not linking a repo that isn't public.
+    </p>
+    <div class="stack-grid" style="margin-top: 1rem;">
+      <article class="stack-block">
+        <p class="meta">Shell</p>
+        <h2>Dotfiles, bash, and zsh</h2>
+        <p>
+          I've spent a lot of time on bash and zsh. oh-my-zsh, aliases, functions. Neovim's config is a git repo at <code>~/.config/nvim</code>.
+        </p>
+        <p style="margin-top: 0.7rem;">
+          TODO: publish the dotfiles and the nvim repo, then put the link here. TODO: paste the aliases that are actually worth showing. I don't have them in this repo.
+        </p>
+      </article>
+      <article class="stack-block">
+        <p class="meta">Play</p>
+        <h2>Gaming scripts</h2>
+        <p>
+          Scripts I wrote while messing with games. That's all I'm willing to say until I write the rest down.
+        </p>
+        <p style="margin-top: 0.7rem;">
+          TODO: which games, what the scripts do, and a link if any of them can be public. None of that is in this repo or the résumé.
+        </p>
+      </article>
+      <article class="stack-block">
+        <p class="meta">Mail</p>
+        <h2>Email lists and mail merge</h2>
+        <p>
+          I got tired of copying addresses into messages, and I didn't want a monthly bill for it. So the list and the merge are a script.
+        </p>
+        <p style="margin-top: 0.7rem;">
+          TODO: the tool, where the list lives, and the merge fields. Nothing here should include addresses, a vendor I haven't confirmed, or a made-up count.
         </p>
       </article>
     </div>
   </section>
 
-  <section class="section prose">
-    <h2>Also on the résumé</h2>
-    <ul>
-      <li>Configured Cloudflare Tunnels and DNS routing for secure external access.</li>
-      <li>Automated service workflows and device configurations using custom scripts.</li>
-      <li>Full documentation (PDF): LinkedIn Featured — Homelab Architecture.</li>
-    </ul>
+  <section class="section" aria-labelledby="diagram-heading">
+    <div class="section-head">
+      <h2 id="diagram-heading">How the homelab is wired</h2>
+    </div>
+    <HomelabDiagram />
   </section>
 </BaseLayout>

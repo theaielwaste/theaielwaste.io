@@ -6,6 +6,10 @@ import { site } from '../data/site';
 <BaseLayout
   title="Contact · Andrew Bell"
   description="Contact Andrew Bell by email, GitHub, or LinkedIn. Technical support and automation. Remote, USA."
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Contact', href: '/contact/' },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / Contact</p>
   <p class="kicker">{site.location}</p>

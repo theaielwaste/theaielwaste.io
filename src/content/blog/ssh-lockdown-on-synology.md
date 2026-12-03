@@ -21,7 +21,7 @@ Changing the port number is optional and is not one of the three. A scanner does
 
 ## No port forward
 
-The router does not forward 22, or whatever port SSH is moved to. I reach the NAS over Tailscale, or from the LAN. MagicDNS, if I want a name instead of the tailnet IP, is the Tailscale note, not this one.
+The router does not forward 22, or whatever port SSH is moved to. I reach the NAS from the LAN, from WSL on the desktop. Remote HTTP, when I publish a service, is a Cloudflare Tunnel. I used Tailscale for reachability before. It is a solid alternative for a mesh, and it is not how this NAS is reached now.
 
 If a port forward for SSH exists from an older setup, delete it before spending time on keys. A key-only daemon that is still published on the WAN is a smaller problem than a passworded one, and it is still the wrong place for this service.
 
@@ -85,7 +85,7 @@ For the SSH port:
 1. Allow that port from one source IP.
 2. Deny that port from everything else, or rely on a final deny, depending on how the rest of the policy is written.
 
-The source I want is stable. A home public IP changes. The Tailscale address of the machine I administer from is a `100.x` address that stays with that device. TODO: write the actual address into the rule, and say which machine it belongs to, in private notes if not here.
+The source I want is stable. A home public IP changes, so the allow rule is the desktop's LAN address, not a public one. TODO: keep that address in a private note, not in this post. If the desktop uses DHCP, reserve it. Do not write the real address into git. Use a placeholder like `192.168.x.x` if an example is required.
 
 Do this while a DSM session is already open. A deny rule that also catches TCP 5001 will lock the browser out of DSM, and SSH will not save you if the key path is the thing you are in the middle of changing. Allow the DSM HTTPS port from the networks you still use before you tighten SSH. TODO: confirm that allow is in place on my policy.
 

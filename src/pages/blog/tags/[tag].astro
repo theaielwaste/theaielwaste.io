@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { byDateDesc, formatDate, isVisible, tagSlug } from '../../../lib/posts';
+import { byDateDesc, formatDate, isScheduled, isVisible, tagSlug } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', isVisible);
@@ -20,7 +20,13 @@ const { tag, posts } = Astro.props;
 
 <BaseLayout
   title={`${tag} · Blog · Andrew Bell`}
-  description={`Posts tagged ${tag} on Andrew Bell's site.`}
+  description={`Posts tagged ${tag} on Andrew Bell's site: homelab notes on Docker, Synology, and Cloudflare.`}
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Blog', href: '/blog/' },
+    { name: 'Tags', href: '/blog/tags/' },
+    { name: tag, href: `/blog/tags/${tagSlug(tag)}/` },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / <a href="/blog/tags/">Tags</a> / {tag}</p>
   <p class="kicker">Tag</p>
@@ -30,7 +36,7 @@ const { tag, posts } = Astro.props;
       <li>
         <article class="post-card">
           <p class="meta">
-            {post.data.draft ? 'Draft · ' : ''}
+            {post.data.draft ? 'Draft · ' : isScheduled(post) ? 'Scheduled · ' : ''}
             {formatDate(post.data.pubDate)}
           </p>
           <h2><a class="title" href={`/blog/${post.id}/`}>{post.data.title}</a></h2>

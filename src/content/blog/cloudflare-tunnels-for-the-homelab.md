@@ -46,12 +46,14 @@ The origin URL is HTTP on the Docker network. TLS for the public name is Cloudfl
 
 ## What does not go on a tunnel
 
-These stay on Tailscale or the LAN:
+These stay on the LAN. I do not publish them through the tunnel:
 
 - DSM, on 5000/5001
 - SSH
 - Pi-hole’s admin UI, and Pi-hole’s DNS port
 - qBittorrent’s web UI
+
+I used Tailscale as the private path before. It's still a good option if you want a mesh. On this NAS, admin stays on the LAN, and remote HTTP is a Cloudflare Tunnel.
 
 A media server is the usual exception people argue about, because Plex already has its own accounts. That is still a choice. TODO: which of my services, if any, have a public hostname, and which of those sit behind Cloudflare Access.
 

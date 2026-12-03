@@ -25,6 +25,10 @@ const skills = [
 <BaseLayout
   title="Résumé · Andrew Bell"
   description="Résumé of Andrew Bell, Technical Support Engineer and Automation Specialist. Freelance since 2020. B.S. Computer Science, University of Iowa."
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Résumé', href: '/resume/' },
+  ]}
 >
   <p class="crumbs"><a href="/">Home</a> / Résumé</p>
   <div class="actions" style="margin-top: 0; margin-bottom: 1rem;">
@@ -43,7 +47,7 @@ const skills = [
     <p>
       Technical Support Engineer &amp; Automation Specialist with a Computer Science background and 10+ years
       of hands-on experience across macOS, Windows, and Linux. Strong in Docker orchestration, Synology
-      administration, Tailscale zero-trust networking, and troubleshooting complex system issues. Known for
+      administration, Cloudflare Tunnels, and troubleshooting complex system issues. Known for
       building automation workflows, improving reliability, and resolving technical problems quickly and clearly.
       Seeking a hybrid Technical Support + Automation role where I can apply deep technical curiosity and
       practical engineering skills.
@@ -57,7 +61,7 @@ const skills = [
       <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
       <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
       <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
-      <li>Establish and maintain Tailscale mesh VPN, incorporating MagicDNS and ACLs for robust, secure, remote system access.</li>
+      <li>Publish a few services with Cloudflare Tunnel so I don't have to forward ports to the NAS.</li>
       <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
     </ul>
 
@@ -72,7 +76,7 @@ const skills = [
 
     <h2>Projects</h2>
     <h3><a href="/projects/">Homelab &amp; Docker Environment</a></h3>
-    <p>Built and maintain a full homelab stack including Docker orchestration, Synology NAS, and Tailscale zero-trust network.</p>
+    <p>Built and maintain a full homelab stack including Docker orchestration, a Synology NAS, and Cloudflare Tunnel for remote HTTP.</p>
     <ul>
       <li>Configured Cloudflare Tunnels and DNS routing for secure external access.</li>
       <li>Automated service workflows and device configurations using custom scripts.</li>

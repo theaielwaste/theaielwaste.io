@@ -1,8 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { site } from '../../data/site';
-import { formatDate, isVisible, readingTime, tagSlug } from '../../lib/posts';
+import { personId, site } from '../../data/site';
+import { formatDate, isScheduled, isVisible, readingTime, relatedPosts, tagSlug } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', isVisible);
@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const related = relatedPosts(post, await getCollection('blog', isVisible));
 const toc = headings.filter((heading) => heading.depth === 2);
 const minutes = readingTime(post.body);
 const url = new URL(`/blog/${post.id}/`, site.url).href;
@@ -25,15 +26,14 @@ const jsonLd = {
   description: post.data.description,
   datePublished: post.data.pubDate.toISOString(),
   dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  image: new URL(post.data.image ?? '/og.png', site.url).href,
   author: {
     '@type': 'Person',
+    '@id': personId,
     name: site.name,
     url: site.url,
   },
   mainEntityOfPage: url,
-  ...(post.data.image
-    ? { image: new URL(post.data.image, site.url).href }
-    : {}),
   keywords: post.data.tags.join(', '),
 };
 ---
@@ -42,16 +42,28 @@ const jsonLd = {
   title={`${post.data.title} · Andrew Bell`}
   description={post.data.description}
   image={post.data.image}
-  imageAlt={post.data.imageAlt}
+  imageAlt={post.data.imageAlt ?? post.data.title}
   ogType="article"
   publishedTime={post.data.pubDate}
+  modifiedTime={post.data.updatedDate ?? post.data.pubDate}
   tags={post.data.tags}
+  crumbs={[
+    { name: 'Home', href: '/' },
+    { name: 'Blog', href: '/blog/' },
+    { name: post.data.title, href: `/blog/${post.id}/` },
+  ]}
   jsonLd={jsonLd}
 >
   <p class="crumbs"><a href="/">Home</a> / <a href="/blog/">Blog</a> / Article</p>
   {post.data.draft && (
     <p class="draft-banner" role="status">
       Draft for review. This page is omitted from the production build until <code>draft</code> is set to <code>false</code>.
+    </p>
+  )}
+  {!post.data.draft && isScheduled(post) && (
+    <p class="draft-banner" role="status">
+      Scheduled for <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>.
+      Production builds hide this page until a build on or after that date (UTC).
     </p>
   )}
   <p class="meta">
@@ -69,7 +81,7 @@ const jsonLd = {
   )}
   {post.data.image && (
     <figure class="hero-image">
-      <img src={post.data.image} alt={post.data.imageAlt ?? ''} width="1024" height="768" />
+      <img src={post.data.image} alt={post.data.imageAlt ?? ''} width="1024" height="768" loading="lazy" decoding="async" />
     </figure>
   )}
   {toc.length > 2 && (
@@ -85,4 +97,22 @@ const jsonLd = {
   <article class="prose" style="margin-top: 1.6rem;">
     <Content />
   </article>
+  {related.length > 0 && (
+    <section class="related" aria-labelledby="related-heading">
+      <div class="section-head">
+        <h2 id="related-heading">Related</h2>
+      </div>
+      <ul class="post-list">
+        {related.map((item) => (
+          <li>
+            <article class="post-card">
+              <p class="meta">{formatDate(item.data.pubDate)}</p>
+              <h3><a class="title" href={`/blog/${item.id}/`}>{item.data.title}</a></h3>
+              <p>{item.data.description}</p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>

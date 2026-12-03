@@ -6,6 +6,7 @@ tags:
   - Synology
   - Docker
   - homelab
+  - automation
 draft: false
 image: /images/blog/synology-docker-guide/hero.png
 imageAlt: "Illustration of a Synology NAS with whale-and-container icons around it."
@@ -87,6 +88,8 @@ And once you get the basics down, you unlock the next level:
 - Multiple docker compose projects
 - Advanced performance tuning
 - Even expanding beyond your NAS into a full homelab
+
+On the DS218+ I actually run, remote HTTP is a Cloudflare Tunnel. I've used Tailscale. It's a good mesh if you want one, and it isn't what that NAS uses now.
 
 This article is your foundation. In the next sections, we’ll start with the basics, then layer in best practices, and finally build toward the expert-level setup that serious home server users rely on.
 
@@ -1072,7 +1075,7 @@ A few things that file is specific about:
 - **Readarr** was retired in June 2025. It isn't here. **Huntarr** was pulled in February 2026 after an API-key leak. If you ran it, rotate the *arr API keys it had.
 - **Seerr** is `ghcr.io/hotio/seerr`, port 5055, same `PUID`/`PGID`/`UMASK`/`TZ` as the others. Config is `${DOCKERCONFDIR}/seerr` mounted at `/config`, which is `/volume1/docker/appdata/seerr`.
 - qBittorrent's web UI is **8090**. The listen port in this compose is **9854**, TCP and UDP.
-- `NETWORK_MODE=bridge` is Docker's default bridge. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `192.168.4.4:8090`, and the same host address for every other app.
+- `NETWORK_MODE=bridge` is Docker's default bridge. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `NAS_IP:8090`, and the same host address for every other app.
 - Homepage does not mount `docker.sock`. `dockerproxy` (`lscr.io/linuxserver/socket-proxy`) holds the socket read-only, with `CONTAINERS=1`, `INFO=1`, and `POST=0`, and it publishes no ports. Watchtower is `nickfedor/watchtower` and only updates containers labeled `com.centurylinklabs.watchtower.enable=true`. Detail is in [Setting up Watchtower safely on a Synology NAS](/blog/watchtower-safely-on-synology/).
 - `depends_on: dockerproxy` under Homepage only sets start order. It does not wait until the proxy is ready.
 - Pin image tags when you can. `:latest` will not roll back to yesterday.
@@ -1149,7 +1152,7 @@ DOCKERLOGGING_MAXSIZE=200k
 PLEX_CLAIM_TOKEN=
 PLEX_VERSION=docker
 QBITTORRENT_WEBUI_PORT=8090
-HOMEPAGE_ALLOWED_HOSTS=192.168.4.4:3000
+HOMEPAGE_ALLOWED_HOSTS=NAS_IP:3000
 ```
 
 
@@ -5314,7 +5317,7 @@ DOCKERLOGGING_MAXSIZE=200k
 PLEX_CLAIM_TOKEN=
 PLEX_VERSION=docker
 QBITTORRENT_WEBUI_PORT=8090
-HOMEPAGE_ALLOWED_HOSTS=192.168.4.4:3000
+HOMEPAGE_ALLOWED_HOSTS=NAS_IP:3000
 ```
 
 Use these variables in your compose file like:
@@ -7458,7 +7461,7 @@ Look for:
 
 ### Use User-Defined Docker Networks (Avoid Brace Yourself Networking Chaos)
 
-This stack sets `NETWORK_MODE=bridge`. That is Docker's default bridge, not a network Compose creates for the project. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `192.168.4.4:8090`, and every other app on that mode uses `192.168.4.4` plus its published port.
+This stack sets `NETWORK_MODE=bridge`. That is Docker's default bridge, not a network Compose creates for the project. Containers on it cannot resolve each other by name. Sonarr does not call `qbittorrent:8090`. It calls `NAS_IP:8090`, and every other app on that mode uses `NAS_IP` plus its published port.
 
 A user-defined network would hand out those names. I am not using one. The rest of this section is what that would change, not what the DS218+ is doing tonight.
 
@@ -7471,7 +7474,7 @@ When you don’t define a custom network, Docker drops every container onto `bri
 **Why that’s bad:**
 
 - All containers share the same network (possible conflicts)
-- No DNS between containers. On this NAS that means `192.168.4.4:port`, not a container name
+- No DNS between containers. On this NAS that means `NAS_IP:port`, not a container name
 - Harder to debug
 - Harder to secure
 - Containers from one stack can “accidentally” talk to others
@@ -8199,7 +8202,7 @@ You can access **all your apps, without exposing a single port to the public int
 - Uses WireGuard under the hood
 - MagicDNS = access containers by name (e.g. `sonarr.tailnet...`)
 
-**The “just works” option.**
+**The “just works” option.** I've used it. On this DS218+ I publish remote HTTP with a Cloudflare Tunnel instead.
 
 ##### ⭐ WireGuard (Fast + native support)
 

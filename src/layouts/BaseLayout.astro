@@ -4,6 +4,11 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
+interface Crumb {
+  name: string;
+  href: string;
+}
+
 interface Props {
   title: string;
   description: string;
@@ -11,7 +16,10 @@ interface Props {
   imageAlt?: string;
   ogType?: 'website' | 'article';
   publishedTime?: Date;
+  modifiedTime?: Date;
   tags?: string[];
+  crumbs?: Crumb[];
+  noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -19,16 +27,38 @@ const {
   title,
   description,
   image = '/og.png',
-  imageAlt = 'Andrew Bell, technical support and automation',
+  imageAlt = 'Andrew Bell, Technical Support Engineer and Automation Specialist',
   ogType = 'website',
   publishedTime,
+  modifiedTime,
   tags = [],
+  crumbs = [],
+  noindex = false,
   jsonLd,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const imageUrl = new URL(image, Astro.site);
-const json = jsonLd ? JSON.stringify(jsonLd) : '';
+const defaultImage = image === '/og.png';
+
+const breadcrumbLd = crumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: new URL(crumb.href, Astro.site).href,
+      })),
+    }
+  : null;
+
+const blocks = [
+  ...(breadcrumbLd ? [breadcrumbLd] : []),
+  ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []),
+];
+const json = blocks.length ? JSON.stringify(blocks.length === 1 ? blocks[0] : blocks) : '';
 ---
 
 <!doctype html>
@@ -49,12 +79,17 @@ const json = jsonLd ? JSON.stringify(jsonLd) : '';
     </script>
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical.href} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} — blog`} href="/rss.xml" />
-    <meta name="theme-color" content="#f3efe6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f1e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#100e0c" media="(prefers-color-scheme: dark)" />
     <meta name="generator" content={Astro.generator} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -63,15 +98,22 @@ const json = jsonLd ? JSON.stringify(jsonLd) : '';
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={imageUrl.href} />
     <meta property="og:image:alt" content={imageAlt} />
+    {defaultImage && <meta property="og:image:type" content="image/png" />}
+    {defaultImage && <meta property="og:image:width" content="1200" />}
+    {defaultImage && <meta property="og:image:height" content="630" />}
     <meta property="og:locale" content="en_US" />
     {publishedTime && (
       <meta property="article:published_time" content={publishedTime.toISOString()} />
+    )}
+    {modifiedTime && (
+      <meta property="article:modified_time" content={modifiedTime.toISOString()} />
     )}
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl.href} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     {json && <script type="application/ld+json" set:html={json} />}
   </head>
   <body>

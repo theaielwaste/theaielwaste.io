@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Now', href: '/now/' },
+];
+---
+
+<BaseLayout
+  title="Now · Andrew Bell"
+  description="December 2026: Andrew is on the DS218+ stack, this site's deploy, shell dotfiles, and a faceless video pipeline."
+  crumbs={crumbs}
+>
+  <p class="crumbs"><a href="/">Home</a> / Now</p>
+  <p class="kicker">Updated December 2026</p>
+  <h1>Now</h1>
+  <p class="lede">
+    December 2026. Still automating the chores: a stack that runs, a shell that types less, and notes I haven't published.
+  </p>
+  <ul class="stack-row" style="margin-top: 1.2rem;" aria-label="Tools in use">
+    <li>Python</li>
+    <li>Bash</li>
+    <li>cron</li>
+    <li>Docker</li>
+    <li>ffmpeg</li>
+    <li>Buffer</li>
+    <li>AI agents</li>
+  </ul>
+  <div class="stack-grid" style="margin-top: 1.4rem;">
+    <article class="stack-block">
+      <p class="meta">Homelab</p>
+      <h2>DS218+ and arr-compose</h2>
+      <p>
+        Prowlarr, Sonarr, and Radarr grab the media. Watchtower updates the containers I labeled, on a cron line in the compose file. Homepage watches them through dockerproxy.
+        Remote HTTP is a Cloudflare Tunnel. The permission and SSH notes are still drafts.
+      </p>
+      <p style="margin-top: 0.75rem;">
+        The public map is the <a href={site.homelab}>homelab repository</a>.
+      </p>
+    </article>
+    <article class="stack-block">
+      <p class="meta">This site</p>
+      <h2>Push, then it deploys</h2>
+      <p>
+        theaielwaste.io is Astro on Cloudflare Workers. I push, it builds. The old WordPress guide lives here now. Drafts and future dates stay out of that build.
+      </p>
+    </article>
+    <article class="stack-block">
+      <p class="meta">Shell and small loops</p>
+      <h2>Dotfiles, and a video pipeline</h2>
+      <p>
+        Still messing with bash, zsh, oh-my-zsh, and the Neovim config at <code>~/.config/nvim</code>. On the side, an agent runs most of a faceless short-video loop: hunt, script, clips, ffmpeg, then Buffer. I post one platform from my phone.
+      </p>
+      <p style="margin-top: 0.75rem;">
+        TODO: the Python and Bash scripts on the résumé aren't in a public repo. TODO: gaming scripts and the mail merge have no link yet. The only script in the homelab repo re-applies SSH hardening, and only if I run it on the NAS.
+      </p>
+    </article>
+  </div>
+</BaseLayout>

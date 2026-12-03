@@ -7,17 +7,17 @@
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 
 :root {
-  --bg: #f3efe6;
+  --bg: #f6f1e8;
   --bg-elev: #fffdf8;
-  --bg-sunken: #e8e1d4;
-  --ink: #1c1915;
-  --muted: #4a443c;
-  --line: #d5cdc0;
-  --accent: #9a3d16;
-  --accent-bright: #b24a1e;
+  --bg-sunken: #e9e0d2;
+  --ink: #1a1210;
+  --muted: #5c463c;
+  --line: #d9cfc0;
+  --accent: #9a301c;
+  --accent-bright: #ba3c27;
   --on-accent: #fff8f3;
-  --mark: #e08a4f;
-  --code-bg: #1c1915;
+  --mark: #ba3c27;
+  --code-bg: #1a1210;
   --shadow: 0 16px 40px rgba(28, 25, 21, 0.06);
   --serif: "Newsreader", "Iowan Old Style", Palatino, Georgia, serif;
   --sans: "Source Sans 3", "Segoe UI", sans-serif;
@@ -28,34 +28,34 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #12110f;
-  --bg-elev: #1c1b18;
-  --bg-sunken: #0e0d0c;
-  --ink: #f3efe6;
-  --muted: #c4bdb2;
-  --line: #34312b;
-  --accent: #f0b48a;
-  --accent-bright: #e08a4f;
-  --on-accent: #1c120c;
-  --mark: #e08a4f;
-  --code-bg: #0e0d0c;
+  --bg: #100e0c;
+  --bg-elev: #1c1614;
+  --bg-sunken: #0c0b0a;
+  --ink: #f6f1e8;
+  --muted: #d7c4b6;
+  --line: #3a302c;
+  --accent: #f6b39a;
+  --accent-bright: #e07050;
+  --on-accent: #1a100c;
+  --mark: #e07050;
+  --code-bg: #0c0b0a;
   --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #12110f;
-    --bg-elev: #1c1b18;
-    --bg-sunken: #0e0d0c;
-    --ink: #f3efe6;
-    --muted: #c4bdb2;
-    --line: #34312b;
-    --accent: #f0b48a;
-    --accent-bright: #e08a4f;
-    --on-accent: #1c120c;
-    --mark: #e08a4f;
-    --code-bg: #0e0d0c;
+    --bg: #100e0c;
+    --bg-elev: #1c1614;
+    --bg-sunken: #0c0b0a;
+    --ink: #f6f1e8;
+    --muted: #d7c4b6;
+    --line: #3a302c;
+    --accent: #f6b39a;
+    --accent-bright: #e07050;
+    --on-accent: #1a100c;
+    --mark: #e07050;
+    --code-bg: #0c0b0a;
     --shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
     color-scheme: dark;
   }
@@ -115,13 +115,13 @@ a:hover {
 }
 
 ::selection {
-  background: #e7c3ad;
-  color: #1c1915;
+  background: #f0c2b0;
+  color: #1a1210;
 }
 
 :root[data-theme="dark"] ::selection {
-  background: #6a3a22;
-  color: #f3efe6;
+  background: #6a3024;
+  color: #f6f1e8;
 }
 
 .skip {
@@ -174,22 +174,13 @@ a:hover {
 }
 
 .brand-mark {
-  width: 1.7rem;
-  height: 1.7rem;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  padding: 3px;
-  background: var(--ink);
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #100e0c;
+  box-shadow: 0 0 0 1px var(--line);
   flex: none;
-}
-
-.brand-mark span:first-child {
-  background: var(--mark);
-}
-
-.brand-mark span:last-child {
-  background: var(--bg);
 }
 
 .brand-name {
@@ -241,6 +232,8 @@ a:hover {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 0.45rem 0.6rem;
+  min-width: 5.5rem;
+  text-align: center;
   cursor: pointer;
 }
 
@@ -308,7 +301,7 @@ h1,
 }
 
 :root[data-theme="dark"] .button:hover {
-  color: #1c120c;
+  color: #1a100c;
 }
 
 .button-secondary {
@@ -563,6 +556,16 @@ h1,
   font-weight: 600;
 }
 
+.prose a[rel~="sponsored"]::after {
+  content: " (sponsored)";
+  font-family: var(--mono);
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .prose :not(pre) > code {
   font-family: var(--mono);
   font-size: 0.88em;
@@ -722,6 +725,34 @@ h1,
 
 .stack-block h2 {
   font-size: 1.6rem;
+}
+
+.case-study h3 {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 1.05rem 0 0.3rem;
+}
+
+.diagram-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  box-shadow: var(--shadow);
+}
+
+.diagram-scroll svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 52rem;
+}
+
+.related {
+  margin-top: 2.6rem;
 }
 
 .stack-block ul {

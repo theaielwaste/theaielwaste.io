@@ -13,7 +13,15 @@ function current(href: string) {
 <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="/" aria-current={path === '/' ? 'page' : undefined}>
-      <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+      <img
+        class="brand-mark"
+        src="/brand/mark-80.png"
+        srcset="/brand/mark-80.png 1x, /brand/mark-160.png 2x, /brand/mark.png 4x"
+        width="40"
+        height="40"
+        alt=""
+        decoding="async"
+      />
       <span>
         <span class="brand-name">{site.name}</span>
         <span class="brand-domain">{site.domain}</span>
