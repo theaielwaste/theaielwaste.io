@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const skills = [
+  'Technical Support',
+  'Docker',
+  'Linux/macOS/Windows Administration',
+  'Networking (DNS, VPN, TCP/IP)',
+  'Tailscale',
+  'Automation & Scripting',
+  'Bash',
+  'Zsh',
+  'PowerShell',
+  'YAML',
+  'Synology NAS',
+  'SaaS Support',
+  'Troubleshooting',
+  'Git',
+  'WSL',
+  'API Integration',
+];
+---
+
+<BaseLayout
+  title="Résumé · Andrew Bell"
+  description="Résumé of Andrew Bell, Technical Support Engineer and Automation Specialist. Freelance since 2020. B.S. Computer Science, University of Iowa."
+>
+  <p class="crumbs"><a href="/">Home</a> / Résumé</p>
+  <div class="actions" style="margin-top: 0; margin-bottom: 1rem;">
+    <a class="button" href="/resume.pdf" download>Download PDF</a>
+  </div>
+  <article class="resume-sheet">
+    <h1>{site.name}</h1>
+    <ul class="resume-contact">
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+      <li>{site.location}</li>
+      <li><a href={site.linkedin}>linkedin.com/in/andjbell</a></li>
+      <li><a href={site.github}>github.com/theaielwaste</a></li>
+    </ul>
+
+    <h2>Professional summary</h2>
+    <p>
+      Technical Support Engineer &amp; Automation Specialist with a Computer Science background and 10+ years
+      of hands-on experience across macOS, Windows, and Linux. Strong in Docker orchestration, Synology
+      administration, Tailscale zero-trust networking, and troubleshooting complex system issues. Known for
+      building automation workflows, improving reliability, and resolving technical problems quickly and clearly.
+      Seeking a hybrid Technical Support + Automation role where I can apply deep technical curiosity and
+      practical engineering skills.
+    </p>
+
+    <h2>Work experience</h2>
+    <h3>Technical Support Engineer &amp; Automation Specialist</h3>
+    <p class="when">Self-Employed / Freelance · 2020 – Present</p>
+    <ul>
+      <li>Provide cross-platform technical support and system optimization (macOS, Windows, Linux), resolving issues quickly and improving device reliability and workflow efficiency.</li>
+      <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
+      <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
+      <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
+      <li>Establish and maintain Tailscale mesh VPN, incorporating MagicDNS and ACLs for robust, secure, remote system access.</li>
+      <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
+    </ul>
+
+    <h2>Education</h2>
+    <h3>University of Iowa</h3>
+    <p class="when">B.S., Computer Science</p>
+
+    <h2>Skills</h2>
+    <ul class="skill-cloud">
+      {skills.map((skill) => <li>{skill}</li>)}
+    </ul>
+
+    <h2>Projects</h2>
+    <h3><a href="/projects/">Homelab &amp; Docker Environment</a></h3>
+    <p>Built and maintain a full homelab stack including Docker orchestration, Synology NAS, and Tailscale zero-trust network.</p>
+    <ul>
+      <li>Configured Cloudflare Tunnels and DNS routing for secure external access.</li>
+      <li>Automated service workflows and device configurations using custom scripts.</li>
+      <li>Full documentation (PDF): LinkedIn Featured — Homelab Architecture.</li>
+    </ul>
+  </article>
+</BaseLayout>

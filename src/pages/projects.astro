@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Projects · Andrew Bell"
+  description="Homelab and Docker environment on a Synology DS218+: media services, Tailscale with MagicDNS and ACLs, Cloudflare Tunnels, and NAS administration."
+>
+  <p class="crumbs"><a href="/">Home</a> / Projects</p>
+  <p class="kicker">Project</p>
+  <h1>Homelab &amp; Docker environment</h1>
+  <p class="lede">
+    A full homelab stack: Docker orchestration, a Synology NAS, and a Tailscale zero-trust network.
+    Documented in public at <a href={site.homelab}>github.com/theaielwaste/homelab</a>.
+  </p>
+  <div class="actions">
+    <a class="button" href={site.homelab}>View the repository</a>
+    <a class="button-secondary" href={site.guidePath}>Read the Docker guide</a>
+  </div>
+
+  <section class="section" aria-labelledby="stack-heading">
+    <div class="section-head">
+      <h2 id="stack-heading">My stack</h2>
+    </div>
+    <div class="stack-grid">
+      <article class="stack-block">
+        <p class="meta">Services</p>
+        <h2>Docker on the DS218+</h2>
+        <p>
+          Containers run under Synology Container Manager. The repository lists the services in the stack.
+          The <a href={site.guidePath}>Docker guide</a> is the write-up of how that kind of setup is built:
+          compose, PUID/PGID, folders, backups, and security.
+        </p>
+        <ul>
+          <li><strong>Plex</strong> — media server</li>
+          <li><strong>Sonarr, Radarr, Bazarr, Prowlarr</strong> — TV, movies, subtitles, and indexers</li>
+          <li><strong>qBittorrent</strong> — download client</li>
+          <li><strong>Tautulli</strong> — Plex statistics</li>
+          <li><strong>Pi-hole</strong> — network DNS filtering</li>
+          <li><strong>Dozzle</strong> — live container logs</li>
+          <li><strong>Cloudflared</strong> — the tunnel connector for remote ingress</li>
+        </ul>
+      </article>
+
+      <article class="stack-block">
+        <p class="meta">Tailscale</p>
+        <h2>Mesh, MagicDNS, ACLs</h2>
+        <p>
+          A Tailscale mesh connects the machines I actually use: macOS, Windows, Linux, iOS, and the Synology.
+          MagicDNS names devices on the tailnet. ACLs limit who can reach what. SSH and the NAS stay on that
+          network instead of a forwarded port.
+        </p>
+      </article>
+
+      <article class="stack-block">
+        <p class="meta">Cloudflare Tunnels</p>
+        <h2>DNS and remote ingress</h2>
+        <p>
+          Cloudflare Tunnels and DNS provide secure external access. <code>cloudflared</code> makes outbound
+          connections from the NAS, so a published hostname does not require a port forward to DSM or SSH.
+          Which names are public is a per-service choice, not a default.
+        </p>
+      </article>
+
+      <article class="stack-block">
+        <p class="meta">Synology</p>
+        <h2>DS218+</h2>
+        <p>
+          A 2-bay DS218+ with SHR on Btrfs. Day to day that means Container Manager, storage, backups,
+          permissions, SMB shares, and keeping an eye on the box. The{' '}
+          <a href={site.guidePath}>Docker guide</a> is the long version of the container side.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section prose">
+    <h2>Also on the résumé</h2>
+    <ul>
+      <li>Configured Cloudflare Tunnels and DNS routing for secure external access.</li>
+      <li>Automated service workflows and device configurations using custom scripts.</li>
+      <li>Full documentation (PDF): LinkedIn Featured — Homelab Architecture.</li>
+    </ul>
+  </section>
+</BaseLayout>

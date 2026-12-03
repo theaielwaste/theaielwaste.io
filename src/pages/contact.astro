@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+---
+
+<BaseLayout
+  title="Contact · Andrew Bell"
+  description="Contact Andrew Bell by email, GitHub, or LinkedIn. Technical support and automation. Remote, USA."
+>
+  <p class="crumbs"><a href="/">Home</a> / Contact</p>
+  <p class="kicker">{site.location}</p>
+  <h1>Contact</h1>
+  <p class="lede">
+    I am looking for a hybrid technical support and automation role. Email is the direct line.
+    GitHub and LinkedIn are the public profiles.
+  </p>
+  <ul class="contact-list">
+    <li>
+      <a href={`mailto:${site.email}`}>
+        <span>Email</span>
+        <small>{site.email}</small>
+      </a>
+    </li>
+    <li>
+      <a href={site.github}>
+        <span>GitHub</span>
+        <small>github.com/theaielwaste</small>
+      </a>
+    </li>
+    <li>
+      <a href={site.linkedin}>
+        <span>LinkedIn</span>
+        <small>linkedin.com/in/andjbell</small>
+      </a>
+    </li>
+  </ul>
+</BaseLayout>

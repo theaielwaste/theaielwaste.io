@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const skills = [
+  'Technical Support',
+  'Docker',
+  'Linux/macOS/Windows Administration',
+  'Networking (DNS, VPN, TCP/IP)',
+  'Tailscale',
+  'Automation & Scripting',
+  'Bash',
+  'Zsh',
+  'PowerShell',
+  'YAML',
+  'Synology NAS',
+  'SaaS Support',
+  'Troubleshooting',
+  'Git',
+  'WSL',
+  'API Integration',
+];
+---
+
+<BaseLayout
+  title="About · Andrew Bell"
+  description="Technical Support Engineer and automation specialist with a B.S. in Computer Science from the University of Iowa. Freelance since 2020. Remote, USA."
+>
+  <p class="crumbs"><a href="/">Home</a> / About</p>
+  <p class="kicker">{site.location}</p>
+  <h1>About</h1>
+  <div class="prose">
+    <p>
+      Technical Support Engineer &amp; Automation Specialist with a Computer Science background and 10+ years
+      of hands-on experience across macOS, Windows, and Linux. Strong in Docker orchestration, Synology
+      administration, Tailscale zero-trust networking, and troubleshooting complex system issues. Known for
+      building automation workflows, improving reliability, and resolving technical problems quickly and clearly.
+    </p>
+    <p>
+      Seeking a hybrid Technical Support + Automation role where I can apply deep technical curiosity and
+      practical engineering skills.
+    </p>
+    <h2>Work</h2>
+    <p><strong>Self-Employed / Freelance</strong> · 2020 – Present<br />Technical Support Engineer &amp; Automation Specialist</p>
+    <ul>
+      <li>Provide cross-platform technical support and system optimization (macOS, Windows, Linux), resolving issues quickly and improving device reliability and workflow efficiency.</li>
+      <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
+      <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
+      <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
+      <li>Establish and maintain Tailscale mesh VPN, incorporating MagicDNS and ACLs for robust, secure, remote system access.</li>
+      <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
+    </ul>
+    <h2>Education</h2>
+    <p><strong>University of Iowa</strong><br />B.S., Computer Science</p>
+    <h2>How I work</h2>
+    <p>
+      The public record of the homelab is the <a href={site.homelab}>homelab repository</a>: Docker on the DS218+,
+      Tailscale, and the notes that go with them. The long-form version of the Docker setup is{' '}
+      <a href={site.guidePath}>Transform Your Synology NAS with Docker</a>.
+    </p>
+  </div>
+  <h2 style="font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2rem;">Skills</h2>
+  <ul class="skill-cloud">
+    {skills.map((skill) => <li>{skill}</li>)}
+  </ul>
+</BaseLayout>

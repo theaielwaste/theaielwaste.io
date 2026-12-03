@@ -1,0 +1,124 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { byDateDesc, formatDate, isVisible } from '../lib/posts';
+
+const posts = (await getCollection('blog', isVisible))
+  .filter((post) => !post.data.draft)
+  .sort(byDateDesc);
+const guide = posts.find((post) => post.id.startsWith('transform-your-synology'));
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  url: site.url,
+  email: site.email,
+  jobTitle: site.role,
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'US',
+  },
+  alumniOf: {
+    '@type': 'CollegeOrUniversity',
+    name: 'University of Iowa',
+  },
+  sameAs: [site.github, site.linkedin, site.homelab],
+  knowsAbout: [
+    'Technical support',
+    'Docker',
+    'Synology NAS',
+    'Tailscale',
+    'Cloudflare Tunnels',
+    'Bash',
+    'Zsh',
+    'PowerShell',
+  ],
+};
+---
+
+<BaseLayout
+  title="Andrew Bell · Technical Support & Automation"
+  description={site.description}
+  jsonLd={person}
+>
+  <p class="kicker">{site.location} · Freelance since 2020</p>
+  <h1>{site.name}</h1>
+  <p class="role">{site.role}</p>
+  <p class="lede">
+    Computer Science background and 10+ years of hands-on experience across macOS, Windows, and Linux.
+    I build automation workflows, keep Docker and Synology systems reliable, and resolve technical problems quickly and clearly.
+    Looking for a hybrid technical support and automation role.
+  </p>
+  <div class="actions">
+    <a class="button" href="/resume/">Résumé</a>
+    <a class="button-secondary" href="/projects/">Homelab</a>
+    <a class="button-secondary" href={site.guidePath}>Docker guide</a>
+  </div>
+
+  <section class="section" aria-labelledby="highlights-heading">
+    <div class="section-head">
+      <h2 id="highlights-heading">What I do</h2>
+    </div>
+    <ol class="highlights">
+      <li>
+        <span class="num">01</span>
+        <h3>Cross-platform support</h3>
+        <p>macOS, Windows, and Linux. Issues resolved clearly, with the workflow left more reliable than I found it.</p>
+      </li>
+      <li>
+        <span class="num">02</span>
+        <h3>Docker on a DS218+</h3>
+        <p>Container Manager, compose, and a media stack — Plex, Sonarr, Radarr, Pi-hole — on a Synology I administer myself.</p>
+      </li>
+      <li>
+        <span class="num">03</span>
+        <h3>Zero-trust remote access</h3>
+        <p>Tailscale with MagicDNS and ACLs, plus Cloudflare Tunnels and DNS, so services stay reachable without opening the NAS to the internet.</p>
+      </li>
+    </ol>
+  </section>
+
+  {guide && (
+    <section class="section" aria-labelledby="guide-heading">
+      <div class="section-head">
+        <h2 id="guide-heading">From the blog</h2>
+        <a href="/blog/">All writing</a>
+      </div>
+      <article class="feature panel">
+        {guide.data.image && (
+          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="1024" height="768" />
+        )}
+        <div class="copy">
+          <p class="meta">{formatDate(guide.data.pubDate)} · Guide</p>
+          <h3 style="font-family: var(--serif); font-size: 1.7rem; letter-spacing: -0.03em; margin: 0.4rem 0;">
+            <a href={`/blog/${guide.id}/`}>{guide.data.title}</a>
+          </h3>
+          <p>{guide.data.description}</p>
+          <p style="margin-top: 0.9rem;"><a href={`/blog/${guide.id}/`}>Read the guide</a></p>
+        </div>
+      </article>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="stack-heading">
+    <div class="section-head">
+      <h2 id="stack-heading">On the bench</h2>
+      <a href="/projects/">My stack</a>
+    </div>
+    <ul class="stack-row">
+      <li>Synology DS218+</li>
+      <li>Docker</li>
+      <li>Plex</li>
+      <li>Sonarr</li>
+      <li>Radarr</li>
+      <li>Pi-hole</li>
+      <li>Tailscale</li>
+      <li>Cloudflare Tunnels</li>
+      <li>Bash</li>
+      <li>Zsh</li>
+      <li>PowerShell</li>
+    </ul>
+  </section>
+</BaseLayout>
