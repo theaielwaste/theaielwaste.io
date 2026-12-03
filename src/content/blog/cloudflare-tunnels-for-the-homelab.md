@@ -1,7 +1,7 @@
 ---
 title: "Exposing homelab services with Cloudflare Tunnels"
 description: "How Cloudflare Tunnels publish a homelab hostname from the DS218+ without a port forward, and what I keep off the tunnel."
-pubDate: 2026-12-03
+pubDate: 2026-11-01
 tags:
   - Cloudflare
   - homelab

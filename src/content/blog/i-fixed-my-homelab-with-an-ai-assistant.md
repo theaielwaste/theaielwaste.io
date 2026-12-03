@@ -1,7 +1,7 @@
 ---
 title: "I fixed my homelab with an AI assistant. Here's where I had to correct it."
 description: "One night fact-checking my old Synology Docker guide with an AI assistant, and the mistakes I had to catch because they were about my own NAS."
-pubDate: 2026-12-03
+pubDate: 2026-11-18
 tags:
   - Synology
   - Docker
@@ -9,7 +9,7 @@ tags:
 draft: false
 ---
 
-The night of December 2 into December 3, 2026, I was moving my old Synology Docker guide onto this site. Most of that old post was written by an AI years ago, and I hadn't proofread it well, so before the new copy went up I asked an AI assistant to fact-check it.
+The night of October 3 into October 4, 2026, I was moving my old Synology Docker guide onto this site. Most of that old post was written by an AI years ago, and I hadn't proofread it well, so before the new copy went up I asked an AI assistant to fact-check it.
 
 The guide that came out of that night is [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). The compose file is in the [homelab repo](https://github.com/theaielwaste/homelab). This is the part I don't want to leave out: where the assistant was right, where it was wrong about my machine, and what I actually did.
 

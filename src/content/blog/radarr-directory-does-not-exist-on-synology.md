@@ -1,7 +1,7 @@
 ---
 title: "Radarr says the directory does not exist on Synology Container Manager"
 description: "Sonarr could see the library. Radarr on the same DS218+ said the directory does not appear to exist. Container path versus host path, PUID and PGID, and a rescan that cleared it later."
-pubDate: 2026-12-03
+pubDate: 2026-10-22
 tags:
   - Radarr
   - Synology

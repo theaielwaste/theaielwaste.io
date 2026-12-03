@@ -1,7 +1,7 @@
 ---
 title: "What is ciw?"
 description: "My first /practice drill assumed I already knew the commands. A beginner wouldn't even know what ciw is, so the tutor now asks how much help you want instead of guessing."
-pubDate: 2026-12-03
+pubDate: 2026-12-02
 tags:
   - dont-do-it-for-me
   - Neovim

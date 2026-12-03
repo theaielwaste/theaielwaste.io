@@ -1,7 +1,7 @@
 ---
 title: "You pressed the j key too soon"
 description: "I'm building a Neovim and git tutor that teaches the step instead of doing it for me. A typo crashed the editor, I fixed it myself, and then the plugin told me I'd pressed j too soon."
-pubDate: 2026-12-03
+pubDate: 2026-11-24
 tags:
   - dont-do-it-for-me
   - Neovim

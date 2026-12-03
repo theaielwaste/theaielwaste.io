@@ -1,7 +1,7 @@
 ---
 title: "Git-push-to-deploy for a personal site on Cloudflare Workers"
 description: "Stub. This Astro site deploys as Workers static assets when main is pushed. The migration story isn't filled in yet."
-pubDate: 2026-12-03
+pubDate: 2026-11-15
 tags:
   - automation
   - Cloudflare

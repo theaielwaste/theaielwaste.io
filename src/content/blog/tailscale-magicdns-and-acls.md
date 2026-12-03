@@ -1,7 +1,7 @@
 ---
 title: "Tailscale, MagicDNS, and ACLs for the homelab"
 description: "A past Tailscale setup. I don't run it on the homelab now. Remote HTTP is a Cloudflare Tunnel. Kept as a draft, in case a mesh is what you want."
-pubDate: 2026-12-03
+pubDate: 2026-10-30
 tags:
   - Tailscale
   - homelab

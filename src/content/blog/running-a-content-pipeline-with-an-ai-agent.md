@@ -1,7 +1,7 @@
 ---
 title: "Running a content pipeline with an AI agent"
 description: "Stub. How an agent runs a faceless short-video loop: hunt, script, clips, ffmpeg, schedule. Still a draft."
-pubDate: 2026-12-03
+pubDate: 2026-11-22
 tags:
   - automation
   - AI video

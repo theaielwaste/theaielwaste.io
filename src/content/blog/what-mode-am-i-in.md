@@ -1,7 +1,7 @@
 ---
 title: "What mode am I in?"
 description: "The tutor now says whether it's in Neovim mode or git mode, saves progress to a local file, and can hand me a short drill when I'm not working on anything."
-pubDate: 2026-12-03
+pubDate: 2026-11-29
 tags:
   - dont-do-it-for-me
   - Neovim
