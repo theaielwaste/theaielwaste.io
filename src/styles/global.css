@@ -664,16 +664,6 @@ a {
   font-weight: 600;
 }
 
-.prose a[rel~="sponsored"]::after {
-  content: " (sponsored)";
-  font-family: var(--mono);
-  font-size: 0.72em;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 .prose :not(pre) > code {
   font-family: var(--mono);
   font-size: 0.88em;

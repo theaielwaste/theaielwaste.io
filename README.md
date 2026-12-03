@@ -41,7 +41,6 @@ The post body starts here.
 - A post with `draft: false` and a `pubDate` still in the future is also left out. `astro build` compares `pubDate` to the build clock, in UTC. YAML dates without a time are midnight UTC. The post is included on the first production build at or after that instant: routes, the blog index, tag pages, the sitemap, and `/rss.xml`. `astro dev` still shows it, under Scheduled. That is how `sudo-e-on-synology` (2026-12-10) stays unpublished until a build on or after that date.
 - `updatedDate`, `image`, and `imageAlt` are optional. `image` is a path in `public/`, such as `/images/blog/my-post/hero.png`.
 - The filename becomes the URL: `src/content/blog/my-note.md` is served at `/blog/my-note/`. Do not rename a published file. The URL is the slug.
-- A paid or affiliate link is a normal Markdown link whose title is `sponsored`: `[Example tool](https://example.com "sponsored")`. The build sets `rel="sponsored nofollow"` and the article shows a “sponsored” suffix. There is no affiliate script. `/disclosure/` is the placeholder for naming a real relationship. Do not mark a link sponsored unless it is one.
 
 ## What’s here
 
@@ -56,7 +55,6 @@ The post body starts here.
 | `/resume/` | HTML résumé. Download is `/resume.pdf` |
 | `/resume.pdf` | Résumé PDF. Header and homepage open this file |
 | `/contact/` | Email, GitHub, LinkedIn |
-| `/disclosure/` | Sponsored-link placeholder. No ads, no tracking. |
 | `/rss.xml` | Full-text feed of posts that are public at build time |
 | `/sitemap-index.xml` | Sitemap |
 
@@ -70,7 +68,7 @@ Remote HTTP on the homelab is a Cloudflare Tunnel. Tailscale isn't the current s
 
 `watchtower-safely-on-synology` is published (`draft: false`, `pubDate` 2026-12-03). `sudo-e-on-synology` is `draft: false` with `pubDate` 2026-12-10, so a build before that date omits it. The other notes in `src/content/blog/` stay drafts until Andrew reviews them. Drafts are not in the production build. The AI-video note is one of those drafts. It does not name the channel. The projects page mentions the pipeline only, with no name and no account links.
 
-A sponsored link in Markdown uses the title `sponsored`, documented above. Canonical URLs use `https://theaielwaste.io` and a trailing slash. The default social image is `public/og.png` (1200×630). Per-post titles and descriptions come from the page. There is no analytics script.
+Canonical URLs use `https://theaielwaste.io` and a trailing slash. The default social image is `public/og.png` (1200×630). Per-post titles and descriptions come from the page. There is no analytics script.
 
 The header mark is the dragon from the GitHub avatar (no vector file in the profile repo). Regenerate the PNGs with `python3 scripts/build-brand.py path/to/avatar.jpg` if you replace it. That script needs Pillow and is not part of `npm run build`.
 
