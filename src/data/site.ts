@@ -3,13 +3,13 @@ export const site = {
   domain: 'theaielwaste.io',
   url: 'https://theaielwaste.io',
   description:
-    'I automate the stuff I would otherwise do twice. Support work is where that shows up: Docker, a Synology, Cloudflare Tunnels. Freelance since 2020. Remote, USA.',
+    'I automate the stuff I would otherwise do twice. Support work is where that shows up: Docker, a Synology, Cloudflare Tunnels. Marshalltown, Iowa.',
   email: 'abell@theaielwaste.io',
   github: 'https://github.com/theaielwaste',
   githubHandle: 'theaielwaste',
   homelab: 'https://github.com/theaielwaste/homelab',
   linkedin: 'https://www.linkedin.com/in/andjbell',
-  location: 'Remote, USA',
+  location: 'Marshalltown, Iowa',
   role: 'Technical Support Engineer & Automation Specialist',
   guidePath: '/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/',
 } as const;

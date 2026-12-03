@@ -14,9 +14,10 @@ const person = {
   name: site.name,
   url: site.url,
   email: site.email,
-  jobTitle: site.role,
   address: {
     '@type': 'PostalAddress',
+    addressLocality: 'Marshalltown',
+    addressRegion: 'IA',
     addressCountry: 'US',
   },
   alumniOf: {
@@ -54,7 +55,7 @@ const website = {
   description={site.description}
   jsonLd={[person, website]}
 >
-  <p class="kicker">{site.location} · Freelance since 2020</p>
+  <p class="kicker">{site.location} · Support &amp; automation</p>
   <h1>{site.name}</h1>
   <p class="role">I love to figure out how things work.</p>
   <p class="lede">
