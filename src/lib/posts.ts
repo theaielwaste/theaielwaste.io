@@ -27,6 +27,10 @@ export function byDateDesc(a: Post, b: Post) {
   return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 }
 
+export function byDateAsc(a: Post, b: Post) {
+  return a.data.pubDate.valueOf() - b.data.pubDate.valueOf();
+}
+
 export function formatDate(date: Date) {
   return new Intl.DateTimeFormat('en-US', {
     year: 'numeric',
