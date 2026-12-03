@@ -838,6 +838,35 @@ a {
   font-size: 1.6rem;
 }
 
+.building {
+  margin-top: 1.75rem;
+  max-width: 42rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.building.stack-block h2 {
+  font-size: 1.45rem;
+  margin: 0.15rem 0 0.4rem;
+}
+
+.building h2 a,
+.case-study h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.building h2 a:hover,
+.case-study h2 a:hover {
+  color: var(--accent);
+}
+
+.building .building-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.75rem;
+}
+
 .case-study h3 {
   font-family: var(--mono);
   font-size: 0.75rem;
