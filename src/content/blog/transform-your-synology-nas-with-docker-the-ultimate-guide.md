@@ -1,6 +1,6 @@
 ---
 title: "Transform Your Synology NAS with Docker: The Ultimate Guide"
-description: "Learn how to properly run Docker, docker-compose, and media automation on Synology—with performance, stability, and future-proof design."
+description: "Learn how to properly run Docker, docker compose, and media automation on Synology—with performance, stability, and future-proof design."
 pubDate: 2025-10-19
 tags:
   - Synology
@@ -11,7 +11,7 @@ image: /images/blog/synology-docker-guide/hero.png
 imageAlt: "Illustration of a Synology NAS with whale-and-container icons around it."
 ---
 
-“Learn how to properly run Docker, docker-compose, and media automation on Synology—with performance, stability, and future-proof design.”
+“Learn how to properly run Docker, docker compose, and media automation on Synology—with performance, stability, and future-proof design.”
 
 ## Introduction: Why Running Docker on Synology Changes Everything
 
@@ -22,7 +22,7 @@ This is where the real fun begins.
 Instead of installing clunky Package Center apps (that go stale, lack features, and break on updates), Docker lets you run lightweight, isolated containers of nearly any application you can imagine:
 
 - Plex, Jellyfin, Emby (media servers)
-- Sonarr, Radarr, Lidarr, Readarr, Prowlarr (media automation)
+- Sonarr, Radarr, Lidarr, Prowlarr (media automation). Readarr was retired in June 2025.
 - Home Assistant, Node-RED, Vaultwarden, Nextcloud (self-hosted services)
 - Portainer, Nginx Proxy Manager, Traefik (management and reverse proxy)
 - Even full stacks like email servers, VPNs, and web apps
@@ -55,12 +55,12 @@ By the end of this article, you’ll know how to:
 
 - Understand how Docker works on Synology (and its limitations)
 - Use Synology’s Container Manager effectively
-- Decide when to use the GUI and when to use docker-compose
+- Decide when to use the GUI and when to use docker compose
 - Build a clean folder structure that won’t turn into chaos
 - Use PUID/PGID to prevent permission headaches
 - Map volumes the right way (so you never lose data)
 - Store configs, logs, and media in the correct places
-- Run containers with docker-compose + .env files like a pro
+- Run containers with docker compose + .env files like a pro
 - Secure your services against the internet and bad actors
 - Back up and update containers safely
 - Troubleshoot common issues without pulling your hair out
@@ -84,7 +84,7 @@ And once you get the basics down, you unlock the next level:
 - Full media automation workflows
 - Reverse proxy and clean custom domains
 - Secure remote access via VPN or Tailscale
-- Multiple docker-compose projects
+- Multiple docker compose projects
 - Advanced performance tuning
 - Even expanding beyond your NAS into a full homelab
 
@@ -204,8 +204,8 @@ Docker Hub has **100,000+ images**.
 Run anything:
 
 - Plex / Jellyfin / Emby
-- Sonarr / Radarr / Prowlarr / Lidarr / Readarr
-- Overseerr / SABnzbd / qBittorrent
+- Sonarr / Radarr / Prowlarr / Lidarr (Readarr was retired in June 2025)
+- Seerr / SABnzbd / qBittorrent
 - Home Assistant / Vaultwarden / Nextcloud
 - Nginx Proxy Manager / Traefik / Portainer  
   If it has a Docker image, **you can run it on Synology.**
@@ -254,14 +254,14 @@ With Docker:
 
 - Save your docker-compose.yml + .env + config folders
 - Move to new server
-- Run `docker-compose up -d`
+- Run `sudo docker compose up -d`
 - Done.
 
 ---
 
 #### ✅ 7. Compose = real infrastructure as code
 
-With docker-compose, your setup is **declarative and repeatable.**  
+With docker compose, your setup is **declarative and repeatable.**  
 Package Center can’t do that.
 
 ---
@@ -298,7 +298,7 @@ Package Center is slow and limited. Docker lets you run everything the self-host
 #### ✅ 2. Build a fully automated media server
 
 The dream stack:  
-**Overseerr → Prowlarr → Sonarr/Radarr → SABnzbd/qBittorrent → Unpackarr → Plex**
+**Seerr → Prowlarr → Sonarr/Radarr → qBittorrent → Unpackerr → Plex**
 
 All automated. All in Docker. All clean.
 
@@ -323,12 +323,12 @@ Docker updates are safe, reversible, and fast.
 
 #### ✅ 5. Backup and restore with confidence
 
-Snapshot your config folders + docker-compose files = full recovery.
+Snapshot your config folders + docker compose files = full recovery.
 
 New NAS?
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 Everything is back.
@@ -400,7 +400,7 @@ Container Manager still runs:
 - The Docker API
 - Docker CLI (accessible via SSH)
 - Support for Docker images and containers
-- Support for docker-compose (even though it’s not exposed in the GUI)
+- Support for docker compose (even though it’s not exposed in the GUI)
 
 This means:
 
@@ -452,7 +452,7 @@ docker ps
 docker pull
 docker run
 docker logs
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 So you get the best of both worlds:
@@ -555,7 +555,7 @@ Container Manager is like Docker with training wheels. You can:
 - Experiment safely
 - Learn container basics
 - See how ports, volumes, and env variables work  
-  Once you understand the fundamentals, transitioning to `docker-compose` is easy.
+  Once you understand the fundamentals, transitioning to `docker compose` is easy.
 
 ---
 
@@ -574,17 +574,25 @@ And that’s where things start to break down—especially when you try to run *
 
 Which leads us to the next section…
 
-### The Limitations of Container Manager’s GUI
+### The Limitations of the Create-Container Form
 
-While Container Manager is a great entry point into Docker, it quickly becomes a bottleneck as soon as you try to run **more than a couple of containers** or build anything beyond a simple setup. Synology’s GUI simplifies some tasks—but at the cost of flexibility, scalability, and long-term maintainability.
+Container Manager is how Docker runs on this DS218+. I don't build the stack with **Create Container**. I use **Container Manager → Project**. A project is a compose file and the `.env` next to it. That is the whole workflow. I have not run this stack any other way.
 
-Here’s where the GUI starts to hurt you:
+The complaints below are about the create form: one container, a pile of tabs, and no file you can diff. A project does not work like that. You can paste the compose file, edit it later, and keep `.env` with it.
+
+When you want the same file from SSH, the command is the Compose v2 plugin, with a space, under sudo:
+
+```bash
+sudo docker compose up -d
+```
+
+Not `docker compose`. That hyphenated binary is the old one.
 
 ---
 
-#### ❌ 1. You must configure everything manually (over and over)
+#### ❌ 1. The create form makes you type the same container out by hand
 
-Every container requires:
+Every container you build that way:
 
 - Click “Create”
 - Set ports
@@ -593,26 +601,17 @@ Every container requires:
 - Set restart policy
 - Click through multiple tabs
 
-Want to deploy 5 containers? Enjoy doing that 5 times.  
-Make a mistake? Start over.  
-Need to change one setting on all containers? Edit them manually one by one.
-
-This is error-prone and soul-crushing.
+A project skips that. The file is the container.
 
 ---
 
-#### ❌ 2. No real support for `docker-compose`
+#### ❌ 2. The create form is not a compose project
 
-Modern Docker setups rely on `docker-compose` for multi-container stacks.
+This used to be written as "Container Manager can't run compose." That is wrong.
 
-Container Manager does **not** let you:
+**Project** is compose. It will take a `docker-compose.yml`, show it to you, and run the stack as one unit. `.env` in the project directory is how `PUID`, `PGID`, and the paths get filled in. You are not exporting settings out of a wizard. The file you pasted is the settings.
 
-- Import a docker-compose.yml file
-- View or edit compose configs
-- Manage stacks as a single unit
-- Use `.env` files
-
-When you build a media stack (Sonarr, Radarr, Prowlarr, SABnzbd, Overseerr, etc.), configuring each container manually in the GUI is a nightmare. docker-compose does it in 20 lines of YAML.
+The create-container screen still can't do that. Don't use it for this stack.
 
 ---
 
@@ -632,8 +631,8 @@ One wrong click = lost configs or broken app.
 With compose?
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 Safe. Fast. Reproducible.
@@ -728,32 +727,18 @@ Compose was literally built for automation.
 
 #### ⚠️ Bottom Line:
 
-Container Manager GUI is fine for **1–2 simple containers**.
+The create form is fine for poking at one container.
 
-But the moment you want:  
-✅ A media stack  
-✅ Automation  
-✅ Easy updates  
-✅ Clean backups  
-✅ Portability  
-✅ Reliability  
-✅ Professional structure
+A media stack wants a project: one compose file, one `.env`, rebuilt with `sudo docker compose pull` and `sudo docker compose up -d`.
 
-…the GUI becomes your biggest limitation.
+**The file is the setup. The Project page is where I run it.**
 
-That’s why most Synology power users eventually say:
+### Why the stack lives in a compose file
 
-**“The GUI is fine to learn—but docker-compose is the only way to run Docker long-term.”**
+A project without a file is just the create form with extra steps. The file is what you back up, diff, and move.
 
-### Why Most Power Users Still Prefer docker-compose
+Here's what that buys you:
 
-If you spend any time in Synology, Docker, or homelab communities, you’ll notice a universal pattern:
-
-**Everyone who runs more than a couple containers eventually switches from the GUI to `docker-compose`.**
-
-This isn’t elitism—it’s survival. docker-compose solves almost every problem the GUI creates, and unlocks serious power, organization, and reliability.
-
-Here’s why experienced users (and you, soon) rely on docker-compose:
 
 ---
 
@@ -762,14 +747,12 @@ Here’s why experienced users (and you, soon) rely on docker-compose:
 Instead of clicking around endlessly, you define your containers in a single `docker-compose.yml` file:
 
 ```yaml
-version: "3.2"
-
 services:
 # Radarr
-# mkdir -p /volume1/docker/appdata/radarr
+# mkdir -p /volume1/docker/radarr
   radarr:
     container_name: radarr
-    image: linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:latest
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
@@ -789,10 +772,10 @@ services:
       - ${DOCKERSTORAGEDIR}:/data
 
 # Sonarr
-# mkdir -p /volume1/docker/appdata/sonarr
+# mkdir -p /volume1/docker/sonarr
   sonarr:
     container_name: sonarr
-    image: linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:latest
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
@@ -811,34 +794,13 @@ services:
       - ${DOCKERCONFDIR}/sonarr:/config
       - ${DOCKERSTORAGEDIR}:/data
 
-# Readarr
-# mkdir -p /volume1/docker/appdata/readarr
-  readarr:
-    container_name: readarr
-    image: linuxserver/readarr:develop
-    restart: unless-stopped
-    network_mode: ${NETWORK_MODE}
-    logging:
-      driver: json-file
-      options:
-        max-file: ${DOCKERLOGGING_MAXFILE}
-        max-size: ${DOCKERLOGGING_MAXSIZE}
-    ports:
-      - 8787:8787
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-      - UMASK=002
-    volumes:
-      - ${DOCKERCONFDIR}/readarr:/config
-      - ${DOCKERSTORAGEDIR}:/data
+# Readarr was retired in June 2025. It is not in this stack.
 
 # Calibre
-# mkdir -p /volume1/docker/appdata/calibre
+# mkdir -p /volume1/docker/calibre
   calibre:
     container_name: calibre
-    image: linuxserver/calibre:latest
+    image: lscr.io/linuxserver/calibre:latest
     restart: unless-stopped
     network_mode: ${NETWORK_MODE}
     logging:
@@ -847,8 +809,8 @@ services:
         max-file: ${DOCKERLOGGING_MAXFILE}
         max-size: ${DOCKERLOGGING_MAXSIZE}
     ports:
-      - 8081:8081 # <-- Your Calibre server port
-      - 8082:8082 # <-- Calibre web UI port
+      - 8181:8181 # Calibre GUI (HTTPS)
+      - 8081:8081 # Calibre content server
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
@@ -857,32 +819,14 @@ services:
       - ${DOCKERCONFDIR}/calibre:/config
       - ${DOCKERSTORAGEDIR}/media/ebooks:/ebooks_library
     
-# Huntarr      
-# mkdir -p /volume1/docker/appdata/huntarr
-  huntarr:
-    container_name: huntarr
-    image: huntarr/huntarr:latest
-    restart: always
-    network_mode: ${NETWORK_MODE}
-    logging:
-      driver: json-file
-      options:
-        max-file: ${DOCKERLOGGING_MAXFILE}
-        max-size: ${DOCKERLOGGING_MAXSIZE}
-    ports:
-      - 9705:9705
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - TZ=${TZ}
-    volumes:
-      - ${DOCKERCONFDIR}/huntarr:/config
+# Huntarr is not in this stack. It was pulled in February 2026 after an API-key leak.
+# If you ran it, rotate the API keys it stored for Sonarr, Radarr, and the other *arr apps.
 
 # Bazarr
-# mkdir -p /volume1/docker/appdata/bazarr
+# mkdir -p /volume1/docker/bazarr
   bazarr:
     container_name: bazarr
-    image: linuxserver/bazarr:latest
+    image: lscr.io/linuxserver/bazarr:latest
     restart: always
     network_mode: ${NETWORK_MODE}
     logging:
@@ -904,10 +848,10 @@ services:
       - ${DOCKERSTORAGEDIR}/media:/data/media
 
 # Prowlarr
-# mkdir -p /volume1/docker/appdata/prowlarr
+# mkdir -p /volume1/docker/prowlarr
   prowlarr:
     container_name: prowlarr
-    image: linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:latest
     restart: always
     network_mode: ${NETWORK_MODE}
     logging:
@@ -927,10 +871,10 @@ services:
       - ${DOCKERCONFDIR}/prowlarr:/config:rw
 
 # Sabnzbd
-# mkdir -p /volume1/docker/appdata/sabnzbd
+# mkdir -p /volume1/docker/sabnzbd
 #  sabnzbd:
 #    container_name: sabnzbd
-#    image: linuxserver/sabnzbd
+#    image: lscr.io/linuxserver/sabnzbd
 #    restart: always
 #    network_mode: ${NETWORK_MODE}
 #    logging:
@@ -952,10 +896,10 @@ services:
 
 
 # qBittorrent
-# mkdir -p /volume1/docker/appdata/qbittorent
+# mkdir -p /volume1/docker/config/qbittorrent
   qbittorrent:
     container_name: qbittorrent
-    image: linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:latest
     restart: always
     network_mode: ${NETWORK_MODE}
     logging:
@@ -974,37 +918,26 @@ services:
       - ${DOCKERCONFDIR}/qbittorrent:/config
       - ${DOCKERSTORAGEDIR}/torrents:/data/torrents
 
-# Overseerr
-# mkdir -p /volume1/docker/appdata/overseerr
-  overseerr:
-    container_name: overseerr
-    image: linuxserver/overseerr:latest
-    restart: always
+# Seerr (Overseerr's successor). Ignores PUID/PGID. Runs as UID 1000.
+# init: true so the process can be reaped. Config is /app/config, not /config.
+  seerr:
+    container_name: seerr
+    image: ghcr.io/seerr-team/seerr:latest
+    init: true
+    restart: unless-stopped
     network_mode: ${NETWORK_MODE}
-    logging:
-      driver: json-file
-      options:
-        max-file: ${DOCKERLOGGING_MAXFILE}
-        max-size: ${DOCKERLOGGING_MAXSIZE}
-    dns:
-      - 9.9.9.9
-      - 1.1.1.1
     ports:
       - 5055:5055
     environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
       - TZ=${TZ}
     volumes:
-      - ${DOCKERCONFDIR}/overseerr:/config
-    security_opt:
-      - no-new-privileges:true
+      - ${DOCKERCONFDIR}/seerr:/app/config
       
 # Tautulli
-# mkdir -p /volume1/docker/appdata/tautulli 
+# mkdir -p /volume1/docker/tautulli 
   tautulli:
     container_name: tautulli
-    image: linuxserver/tautulli:latest
+    image: lscr.io/linuxserver/tautulli:latest
     restart: always
     network_mode: ${NETWORK_MODE}
     logging:
@@ -1023,7 +956,7 @@ services:
       - ${DOCKERCONFDIR}/tautulli:/config
 
 # Unpackerr
-# mkdir -p /volume1/docker/appdata/tautulli
+# mkdir -p /volume1/docker/config/unpackerr
   unpackerr:
     container_name: unpackerr
     image: ghcr.io/hotio/unpackerr
@@ -1045,36 +978,43 @@ services:
     security_opt:
       - no-new-privileges:true
 
-# mkdir -p /volume1/docker/appdata/plex
+# mkdir -p /volume1/docker/plex
 # Also please read the extra info => https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/#appdata
   plex:
     container_name: plex
-    image: linuxserver/plex
+    image: lscr.io/linuxserver/plex
     restart: always
     network_mode: host
+    # ports: are ignored with network_mode: host. Plex listens on 32400 on the NAS itself.
     logging:
       driver: json-file
       options:
         max-file: ${DOCKERLOGGING_MAXFILE}
         max-size: ${DOCKERLOGGING_MAXSIZE}
-    ports:
-      - 32400:32400
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - PLEX_CLAIM_TOKEN=${PLEX_CLAIM_TOKEN}
-      - PLEX_ADVERTISE_URL=${PLEX_ADVERTISE_URL}
-      - PLEX_NO_AUTH_NETWORKS=
-      - PLEX_BETA_INSTALL=${PLEX_BETA_INSTALL}
+      - VERSION=${VERSION}
+      - PLEX_CLAIM=${PLEX_CLAIM}
     volumes:
-      - ${DOCKERCONFDIR}/plex:/config:rw
-      - ${DOCKERSTORAGEDIR}/media:/data/media:rw
+      - ${DOCKERCONFDIR}/plex:/config
+      - ${DOCKERSTORAGEDIR}/media:/data/media
 ```
 
 One file = your entire stack.  
-You can read it, edit it, back it up, share it, version it.  
-**This is how real infrastructure is managed.**
+You can read it, edit it, back it up, and run it as a Container Manager project.
+
+A few things that file is specific about:
+
+- **PUID 1027 / PGID 65536** are this DS218+, from `id <username>`. Run that command. Don't copy the numbers onto a different NAS and expect them to match.
+- **Readarr** was retired in June 2025. It isn't here.
+- **Huntarr** isn't here either. It was pulled in February 2026 after an API-key leak. If you ran it, rotate the *arr API keys it had.
+- **Seerr** replaces Overseerr. The image is `ghcr.io/seerr-team/seerr`. It runs as UID 1000, wants `init: true`, stores config at `/app/config`, and ignores `PUID`/`PGID`.
+- **Plex** is `linuxserver/plex` with `PLEX_CLAIM` and `VERSION`. `network_mode: host` means a `ports:` list does nothing.
+- **qBittorrent's web UI is 8090** in `.env` and in the port mapping. Those two have to agree with `WEBUI_PORT`.
+- Media and downloads are both under **`/volume1/data`**, so hardlinks work. Pin image tags when you can. `:latest` will not roll back to yesterday.
+
 
 ---
 
@@ -1083,13 +1023,14 @@ You can read it, edit it, back it up, share it, version it.
 To start your whole setup:
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
-To rebuild from scratch?
+To pull images and recreate what changed:
 
 ```bash
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 That’s it.
@@ -1108,12 +1049,12 @@ GUI updates require deleting and recreating containers (dangerous).
 With compose:
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
-Config stays. Data stays. Containers update in place.  
-If something breaks? Roll back to a previous image tag.
+Config stays. Data stays. Containers are recreated against the new image.  
+You can roll back only if you pinned a tag, or the previous image is still sitting in `sudo docker images`. Pulling `:latest` again is not a rollback. The tag now points at whatever was just published.
 
 ---
 
@@ -1124,76 +1065,42 @@ Hardcoding environment variables in the GUI = messy and fragile.
 With compose:
 
 ```
-PUID=1030
-PGID=653556
-TZ=America/New_York
+PUID=1027
+PGID=65536
+TZ=America/Chicago
 ```
 
-Store all variables in `.env`, reference them in compose, and reuse across services—without typing them 10 times.
+`1027` and `65536` are this NAS, from `id <username>`. Run that for your own user and put those numbers here. The timezone is an example. Set yours.
 
 ```
-## Here you edit/update your settings that will be used for your docker-compose
-## must be in the same directory as your docker-compose.yml
+## Edit this next to docker-compose.yml
 COMPOSE_PROJECT_NAME=arr-compose
 
 ## Global Settings
-# <change "/volume1/docker/appdata" with the path your configs will be>
+# App config on the docker share. Not /volume1/docker/appdata.
 DOCKERCONFDIR=/volume1/docker
-# <change "/volume1/data" with the path where your library + torrent/usenet downloads both are>
+# Library and downloads, one share, so hardlinks work.
 DOCKERSTORAGEDIR=/volume1/data
-# <you must find out your PUID/PGID through SSH, run in terminal: id $user. If needed, change $user to the user you created.>
-PUID=1030
-PGID=65356
-# Timezone
+# id <username>  — these two values are this DS218+, not a default
+PUID=1027
+PGID=65536
+# Example timezone. Change it.
 TZ=America/Chicago
 NETWORK_MODE=bridge
-# Dockerlogging and max size
 DOCKERLOGGING_MAXFILE=10
 DOCKERLOGGING_MAXSIZE=200k
 
-## PLEX
+## Plex (linuxserver/plex)
+# https://www.plex.tv/claim — the token expires quickly
+PLEX_CLAIM=claim-xxxxxxxxxxxxxxxxxxxx
+# linuxserver channel. "docker" is the normal stable one.
+VERSION=docker
 
-# Go to plex.tv/claim and login with your account,
-# copy the claim code and add it "claim-xxxxxxxxxxxxxxxxxxxx".
-# When starting the new plex server for the first time, the server will be added to your account.
-PLEX_CLAIM_TOKEN=claim-xxxxxxxxxxxxxxxxxxxx
-# If you are a Plex Pass subscriber, you can enable the install of beta builds <true|false>
-PLEX_BETA_INSTALL=true
-# Replace http://192.168.x.x:32400 with your <lan ipv4 network>
-# This is useful to aid your local clients in discovering your plex server when running in the bridge network mode.
-PLEX_ADVERTISE_URL="http://192.168.0.1:32400"
-
-## VPN Settings (Only needed if you want to run a VPN Container)
-# if the torrent vpn client GUI isn't visible run "sudo insmod /lib/modules/tun.ko" and if that doesn't fix it also run "sudo insmod /lib/modules/iptable_mangle.ko"
-# to make it survive boot => 'Task Scheduler', Select user 'root', event 'Boot-up' and check 'Enabled'. As script enter: "insmod /lib/modules/tun.ko"
-# and if needed "insmod /lib/modules/iptable_mangle.ko"
-
-# <lan ipv4 network>/<cidr notation>
-LAN_NETWORK=192.168.x.0/24
-
-## qbittorrent
-# ENABLE VPN=<true|false>
-VPN_ENABLED=false
-
-# ENABLE PRIVOXY=<true|false>
-QBITTORRENT_ENABLE_PRIVOXY=false
-
-# qBittorrent (web ui)
-QBITTORRENT_WEBUI_PORT=8080
-
-# Privoxy Port
-QBITTORRENT_PRIVOXY_PORT=8118
-
-#Pick your vpn provider options are generic|pia|proton
-VPN_PROVIDER=generic
-
-#Auto port forward rules. <true|false>. For PIA or Proton, set true. Torguard is false.
-PORT_FORWARD=false
-
-## Notifiarr
-# Hostname is used to identify your host and can be set to anything you like.
-HOSTNAME=example.com
+## qBittorrent
+# Web UI port. Same number in the compose ports list.
+QBITTORRENT_WEBUI_PORT=8090
 ```
+
 
 ---
 
@@ -1257,7 +1164,7 @@ This is how **professionals** manage infrastructure.
 #### ✅ Bottom Line:
 
 Container Manager is a great starting point.  
-**docker-compose is the long-term solution.**
+**docker compose is the long-term solution.**
 
 If you care about:  
 ✔ Reliability  
@@ -1268,148 +1175,27 @@ If you care about:
 ✔ Complex stacks  
 ✔ Future-proof skills
 
-**docker-compose isn’t optional—it’s essential.**
+**docker compose isn’t optional—it’s essential.**
 
 ## Prerequisites: Get Your NAS Ready for Docker
 
-### Which Synology Models Support Docker?
+### This guide is a DS218+ on DSM 7.2+
 
-Before you get too excited about running Docker on your Synology NAS, there’s one critical question:
+The NAS this was written on is a **Synology DS218+**. That model is Intel, x86. Container Manager runs here. I'm not going to walk through which ARM boxes, j-series, or Play models can or cannot install Docker. If that isn't the machine in front of you, don't treat the rest of this as your hardware guide.
 
-**Does your model actually support Docker?**
+DSM is **7.2 or newer**. Check it under **Control Panel → Update & Restore**.
 
-Not all Synology NAS devices are created equal. Docker requires certain hardware capabilities that budget or ARM-based models simply don’t have.
+One hardware limit that does matter: the DS218+ **ships with 2 GB of RAM**. The stack in this guide runs on that. It is a small box. Pin what you run, and don't pile on extra containers because a compose file had room for them.
 
-Let’s break it down so you know for sure.
 
----
+### DSM 7.2 on this DS218+
 
-#### ✅ Docker Requires an x86_64 CPU (Intel or AMD)
+This guide is the DS218+, which is x86, on DSM 7.2 or newer. You do not enable Intel VT-x, and you do not go into a BIOS. A desktop Synology does not give you that screen, and Docker on DSM does not need it. Containers are not virtual machines.
 
-Docker relies on Linux containerization features that **only work on 64-bit x86 processors**.
+Check the DSM version at **Control Panel → Update & Restore → DSM Update**. Stay on 7.2 or newer before you build the stack.
 
-That means:  
-✅ Intel-based Synology models → **Supported**  
-✅ AMD-based Synology models → **Supported**  
-❌ ARM-based models (Realtek, Annapurna, etc.) → **Not supported**  
-❌ “Play” or “j” series → **Not supported**
+Container Manager from Package Center starts the engine. You do not install Docker from a script.
 
----
-
-#### ✅ Supported Synology Series (Most Common)
-
-If your NAS is in one of these series, you can almost guarantee Docker support:
-
-**✔ Plus Series (Most Popular for Self-Hosting)**
-
-- DS218+
-- DS220+
-- DS720+
-- DS920+
-- DS1520+ / DS1522+
-- DS1621+
-
-**✔ XS / XS+ Series**
-
-- DS3617xs
-- DS1621xs+
-- RS1221+ / RS3621xs+ (rackmount)
-
-**✔ Enterprise / FS Series**
-
-- FS series (FlashStation)
-- RS series (RackStation enterprise models)
-
-**If it has a “+” or “xs” in the model name, you’re usually good.**
-
----
-
-#### ❌ Models That Do NOT Support Docker
-
-These devices cannot run Docker because they use ARM CPUs:
-
-**✖ j Series (budget)**
-
-- DS220j
-- DS118
-- DS218j
-- DS423j
-
-**✖ Value or Play Series**
-
-- DS218play
-- DS214play
-- DS420j
-- DS223
-
-**Rule of thumb:**  
-If the model ends in **j**, **play**, or **se**, assume **no Docker support.**
-
----
-
-#### ✅ How to Confirm Your Specific Model
-
-1. Go to **Synology.com**
-2. Search for your NAS model
-3. Check **Specifications → CPU**
-4. Look for:
-   - Intel Celeron / Pentium / Xeon
-   - AMD Ryzen / Embedded
-   - x86_64 architecture
-
-If it says **ARM**, **Realtek**, or **Annapurna Labs**, Docker will not install.
-
----
-
-#### ✅ Alternative if Your NAS Doesn’t Support Docker
-
-If your Synology model can’t run Docker, you still have options:
-
-**Option 1:** Use another device for Docker
-
-- Mini PC (Intel NUC, Beelink, HP T620+, etc.)
-- Old desktop/laptop
-- Proxmox VM
-- Raspberry Pi 4/5 (for some containers)
-
-**Option 2:** Use Synology only for storage (NFS/iSCSI)
-
-- Offload containers to another server
-- Store data on the NAS
-- Best of both worlds
-
-We’ll cover this more in “When to Go Beyond Synology” later.
-
----
-
-#### ✅ Bottom line:
-
-If you own a **Plus**, **XS**, or **enterprise** model, you can run Docker natively.  
-If you own a **j/play/value** model, you’ll need another machine for containers.
-
-**Knowing this upfront saves hours of frustration.**
-
-### Enable Virtualization Features in DSM
-
-Even if your Synology NAS supports Docker, you still need to make sure the system is **actually allowed** to run containers. Docker relies on underlying Linux features like **cgroups, namespaces, and hardware virtualization extensions**. Most supported NAS models have these enabled by default—but it’s important to double-check.
-
-Here’s how to ensure your NAS is fully ready to run Docker smoothly.
-
----
-
-#### ✅ 1. Check Your CPU for Virtualization Support
-
-Docker doesn’t require full hardware virtualization like a virtual machine, but the CPU still needs to support **Intel VT-x** or **AMD-V** instructions for efficient container isolation.
-
-**To verify:**
-
-1. Go to **Control Panel → Info Center → General**
-2. Look under **CPU**
-3. If you see “Intel” or “AMD” and 64-bit, you’re in good shape.
-
-On enterprise models (RS/XS series), you may need to **enable virtualization in BIOS**, but most desktop NAS units come with it already active.
-
----
 
 #### ✅ 2. Make Sure You’re Running DSM 7 or Later
 
@@ -1446,7 +1232,7 @@ Synology handles it behind the scenes—**as long as you’re using an officiall
 
 #### ✅ 4. Optional: Enable SSH for Advanced Docker Management
 
-While Container Manager offers a GUI, you’ll eventually want to use the **Docker CLI and docker-compose** through SSH.
+While Container Manager offers a GUI, you’ll eventually want to use the **Docker CLI and docker compose** through SSH.
 
 To enable SSH:
 
@@ -1467,7 +1253,7 @@ From there, you can run:
 docker ps
 docker pull
 docker logs
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 **This is essential for real control, automation, updates, and debugging.**
@@ -1489,14 +1275,13 @@ Ensure your account is an **administrator**.
 
 #### ✅ Bottom Line:
 
-Before using Docker, make sure:
+Before the stack goes on:
 
-- Your CPU supports virtualization
-- DSM is up to date (DSM 7+ recommended)
-- Container Manager is installed (will load all required services)
-- SSH is enabled (for compose and advanced control)
+- This is a DS218+ on DSM 7.2+
+- Container Manager is installed
+- SSH is available when you want `sudo docker compose`
+- You know the box ships with 2 GB of RAM. A media stack fits. It is not roomy. Don't add containers casually, and don't expect it to transcode like a bigger machine.
 
-With these virtualization and system features in place, your NAS is now **technically ready** to run Docker.  
 Next, we prepare your **storage layout**, which is where most people make huge mistakes.
 
 ### Plan Your Volumes and Storage (RAID, SSD Cache, etc.)
@@ -1680,7 +1465,7 @@ Here’s what this one folder will give you:
 
 ✅ One central location for all container configs and data  
 ✅ Easier backups (just back up this folder)  
-✅ Cleaner volume mappings in docker-compose  
+✅ Cleaner volume mappings in docker compose  
 ✅ Fewer permission issues  
 ✅ Less clutter in `/volume1`  
 ✅ Easier migration to a new NAS or server  
@@ -1726,7 +1511,7 @@ This layout keeps everything **modular, readable, and backup-friendly.**
 
 Avoid these common mistakes:
 
-🚫 Don’t store configs in the default Docker directories (`/var/lib/docker`)  
+🚫 Don’t store configs in the default Docker directories (`/volume1/@docker`)  
 🚫 Don’t mix Docker data with your personal files  
 🚫 Don’t create 10 different shared folders for each container  
 🚫 Don’t let apps write to `/volume1` randomly
@@ -1780,7 +1565,7 @@ When you dump all your container files directly into `/volume1/docker`, you’ll
     sonarr/
     radarr/
     qbittorrent/
-    overseerr/
+    seerr/
     config.json
     data.db
     random-scripts/
@@ -1798,7 +1583,7 @@ This mess causes:
 - **Unclear structure** – You won’t remember what each folder is for.
 - **Mixed config & data** – Good luck finding what to back up.
 - **Permission nightmares** – Different containers writing to the same folder.
-- **Path confusion in docker-compose** – Hard to map volumes cleanly.
+- **Path confusion in docker compose** – Hard to map volumes cleanly.
 - **Hard migrations** – You can’t easily move your setup to another system.
 - **Zero scalability** – Adding more containers = more chaos.
 
@@ -1822,7 +1607,7 @@ If everything lives in one unorganized folder, these tasks go from easy → pain
 
 Instead of dumping everything into `/volume1/docker`, we will build a **clear, scalable folder structure** in the next section that separates:
 
-- **docker-compose files**
+- **docker compose files**
 - **config files**
 - **persistent data**
 - **logs**
@@ -1893,7 +1678,7 @@ You should see the official **Synology Inc.** package named:
 
 > **Container Manager**
 
-**Tip:** If you don’t see it at all → your NAS does **not** support Docker (likely ARM-based or j-series).
+**Tip:** On the DS218+ it is there. This guide doesn't cover other models.
 
 ---
 
@@ -1967,25 +1752,12 @@ From here, you can:
 
 ## ✅ 2. Understand Where Images Come From (and Why It Matters)
 
-By default, Synology pulls from **Docker Hub**, the largest container registry in the world.
+The Registry tab searches **Docker Hub** unless you point it somewhere else.
 
-Most images you’ll want are here, such as:
+`lscr.io` is not Docker Hub. It is LinuxServer.io's registry. `linuxserver/sonarr` and `lscr.io/linuxserver/sonarr` are two different pulls. This guide uses `lscr.io/linuxserver/...` for LinuxServer images.
 
-- `plexinc/pms-docker`
-- `linuxserver/*`
-- `lscr.io/*`
-- `nginx`
-- `node`
-- `alpine`
+Docker Hub is still where plenty of other images live. Read the image page before you pull `someuser/something`.
 
-**But… not all images are equal.**
-
-Some are:  
-✅ Official (maintained by the company or project)  
-✅ Community-maintained (e.g., LinuxServer.io – very high quality)  
-❌ Untrusted random user images (avoid unless you verify)
-
-**Tip:** Always inspect the image source before pulling.
 
 ---
 
@@ -2013,19 +1785,10 @@ This is useful if:
 
 ---
 
-## ✅ 4. Enable Image Caching for Faster Pulls
+## ✅ 4. Pulled images already live on disk
 
-Depending on your DSM version, Container Manager may cache images locally. This improves performance when rebuilding or updating containers.
+Once a pull finishes, the layers are under `/volume1/@docker`. There is no Image Cache switch, and no Registry Mirrors switch, that I want you to hunt for in Container Manager. If a screenshot in an old post shows those toggles, skip them.
 
-To verify:
-
-1. Go to **Container Manager → Settings**
-2. Look for **Image Cache** or **Registry Mirrors**
-3. Enable caching if available
-
-If you don’t see these options, DSM automatically stores pulled images in `/var/lib/docker`—so you’re already benefiting from caching.
-
----
 
 ## ✅ 5. (Optional) Avoid Docker Hub Rate Limits
 
@@ -2054,7 +1817,7 @@ Examples:
 - Specific version numbers (✅ safest)
 
 **Best practice:**  
-Always choose a **specific version tag** when using docker-compose (we’ll cover this later).
+Always choose a **specific version tag** when using docker compose (we’ll cover this later).
 
 ---
 
@@ -2093,21 +1856,16 @@ Let’s walk through the most important settings.
 
 ---
 
-#### ✅ 2. Confirm Storage Location (Where Docker Lives)
+#### ✅ 2. Confirm where the engine keeps its own files
 
-By default, Docker stores its internal data in:
+Container Manager's data root on DSM is:
 
 ```
-/var/lib/docker
+/volume1/@docker
 ```
 
-You **should NOT** change this manually. Docker needs a stable internal directory for container layers, overlays, and temporary files.
+It is not a shared folder you organize, and it is not `/var/lib/docker`. Leave it alone. Compose files, `.env`, and app config go in `/volume1/docker`. Media and downloads go in `/volume1/data`.
 
-Instead, make sure all persistent **config/data volumes** are mapped to your dedicated shared folder (e.g., `/volume1/docker/config/...`).  
-We’ll handle this in the volume section and docker-compose setup.
-
-✅ Leave Docker’s internal storage alone  
-✅ Map persistent volumes yourself (the right way)
 
 ---
 
@@ -2124,23 +1882,21 @@ If available, you can:
 **Recommendation:**
 
 - Leave defaults for now
-- Set per-container limits later in docker-compose for finer control
+- Set per-container limits later in docker compose for finer control
 
 ---
 
-#### ✅ 4. Enable Auto-Restart of Containers
+#### ✅ 4. Come back after a reboot with a restart policy
 
-Go to **Container Manager → Settings → General**
+Don't go looking for a "restart container on system reboot" checkbox. I am not going to claim that toggle exists on DSM 7.2.
 
-Look for **“Restart container on system reboot”** or similar.
+Put the policy on the service instead:
 
-✅ Enable it, so your containers automatically come back online if:
+```yaml
+restart: unless-stopped
+```
 
-- The NAS reboots
-- Docker restarts
-- Power outage occurs
-
-**Note:** We’ll also set restart policies in docker-compose for more granular control, but enabling it here is a good failsafe.
+`unless-stopped` starts the container on boot, and leaves it down if you stopped it yourself. `always` also returns after a reboot, including when you had stopped it. I use `unless-stopped` on this stack.
 
 ---
 
@@ -2149,7 +1905,7 @@ Look for **“Restart container on system reboot”** or similar.
 Docker can generate large logs over time. Without limits, a misbehaving container can fill your entire volume.
 
 In **Settings → Logging** (if available), enable log rotation.  
-If this option isn’t visible, we’ll configure log limits manually in docker-compose later:
+If this option isn’t visible, we’ll configure log limits manually in docker compose later:
 
 ```yaml
 logging:
@@ -2175,7 +1931,7 @@ Go to **Settings → Network** and verify:
 We’ll create custom Docker networks in compose to keep stacks isolated and easier to manage.
 
 ✅ Leave default network settings alone for now  
-✅ Use docker-compose for custom networks later
+✅ Use docker compose for custom networks later
 
 ---
 
@@ -2311,21 +2067,16 @@ Make sure your user is in the `administrators` group in DSM.
 
 ---
 
-#### ✅ Method 4: Check Docker as a Service (Advanced)
+#### ✅ Method 4: Check Container Manager as a package
 
-Some Synology models allow you to check the Docker service directly:
-
-```bash
-sudo systemctl status docker
-```
-
-Or:
+DSM does not run this as a generic `docker` systemd unit. Ask the package:
 
 ```bash
-sudo synoservice --status pkgctl-ContainerManager
+sudo synosystemctl status pkgctl-ContainerManager
 ```
 
-If it shows “running,” you’re good to go.
+`sudo docker info` is the check that the engine is actually answering. If the package says it is running and `sudo docker info` connects, you're good.
+
 
 ---
 
@@ -2352,12 +2103,12 @@ Before deploying anything, make sure:
 Now your NAS is officially **Docker-ready.**  
 Next, we’ll answer a crucial question before launching containers:
 
-## Next H2: GUI vs docker-compose — Which One Should You Use?
+## Next H2: GUI vs docker compose — Which One Should You Use?
 
 ### Side-by-Side Comparison (GUI vs Compose)
 
 Before you start launching containers, you need to decide **how** you’re going to manage them on your Synology NAS:  
-**Use the Container Manager GUI** or **use docker-compose (via command line and YAML files).**
+**Use the Container Manager GUI** or **use docker compose (via command line and YAML files).**
 
 Both methods use the **same Docker Engine**, but the experience, flexibility, and long-term maintainability are very different.
 
@@ -2367,7 +2118,7 @@ Let’s compare them directly so you can see the trade-offs.
 
 #### ✅ 1. How You Configure Containers
 
-| Task | GUI (Container Manager) | docker-compose |
+| Task | GUI (Container Manager) | docker compose |
 | --- | --- | --- |
 | Set image | Click + search | Specify in YAML |
 | Set ports | GUI form | `ports:` block |
@@ -2376,20 +2127,20 @@ Let’s compare them directly so you can see the trade-offs.
 | Set restart policy | Dropdown | `restart: unless-stopped` |
 | Consistency | Manual & error-prone | Repeatable & versioned |
 
-**Winner: docker-compose** (clean, repeatable, no clicking around)
+**Winner: docker compose** (clean, repeatable, no clicking around)
 
 ---
 
 #### ✅ 2. Deploying Multiple Containers
 
-| Scenario | GUI | docker-compose |
+| Scenario | GUI | docker compose |
 | --- | --- | --- |
 | 1 container | Easy | Easy |
 | 3 containers | Tedious | Easy |
 | 10+ containers | Painful | Still easy |
 | Entire media stack | 🤯 | One YAML file |
 
-**Winner: docker-compose** (scales effortlessly)
+**Winner: docker compose** (scales effortlessly)
 
 ---
 
@@ -2404,11 +2155,11 @@ Let’s compare them directly so you can see the trade-offs.
 5. Reconfigure settings manually
 6. Hope you didn’t forget anything
 
-**docker-compose method:**
+**docker compose method:**
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 ✅ Config preserved  
@@ -2416,7 +2167,7 @@ docker-compose up -d
 ✅ Safe  
 ✅ Reversible
 
-**Winner: docker-compose (by a mile)**
+**Winner: docker compose (by a mile)**
 
 ---
 
@@ -2429,7 +2180,7 @@ docker-compose up -d
 - Hard to back up
 - Migration = manual recreation
 
-**docker-compose:**  
+**docker compose:**  
 Just back up:
 
 - docker-compose.yml
@@ -2440,12 +2191,12 @@ Just back up:
 To migrate:
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 Done.
 
-**Winner: docker-compose**
+**Winner: docker compose**
 
 ---
 
@@ -2457,13 +2208,13 @@ Done.
 ❌ No rollback  
 ❌ No collaboration
 
-**docker-compose:**  
+**docker compose:**  
 ✅ Store configs in Git  
 ✅ Track changes over time  
 ✅ Revert with ease  
 ✅ Share with others
 
-**Winner: docker-compose**
+**Winner: docker compose**
 
 ---
 
@@ -2475,7 +2226,7 @@ Done.
 - Hard to see which containers are connected
 - Mistakes cause silent failures
 
-**docker-compose:**
+**docker compose:**
 
 ```yaml
 networks:
@@ -2487,7 +2238,7 @@ networks:
 ✅ Link all related services easily  
 ✅ Cleaner and safer
 
-**Winner: docker-compose**
+**Winner: docker compose**
 
 ---
 
@@ -2496,11 +2247,11 @@ networks:
 | Method | Difficulty |
 | --- | --- |
 | GUI | Beginner-friendly |
-| docker-compose | Steeper at first, but easier long-term |
+| docker compose | Steeper at first, but easier long-term |
 
 Here’s the irony:  
 **The GUI feels easier at first, but becomes painful over time.**  
-**docker-compose feels harder at first, but becomes effortless over time.**
+**docker compose feels harder at first, but becomes effortless over time.**
 
 ---
 
@@ -2512,7 +2263,7 @@ Here’s the irony:
 - You’re just getting familiar with Docker concepts
 - You don’t care about backups, automation, or scaling (yet)
 
-**Use docker-compose when…**
+**Use docker compose when…**
 
 - You run 2+ containers
 - You care about stability and updates
@@ -2521,11 +2272,11 @@ Here’s the irony:
 - You want things to “just work” long-term
 
 **Winner for real-world home server setups:  
-👉 docker-compose (by far)**
+👉 docker compose (by far)**
 
 ### When the GUI Is Fine (Simple Containers)
 
-Even though docker-compose is the long-term winner, the Container Manager GUI isn’t useless. In fact, there are situations where using the GUI is totally fine—and might even be the better choice.
+Even though docker compose is the long-term winner, the Container Manager GUI isn’t useless. In fact, there are situations where using the GUI is totally fine—and might even be the better choice.
 
 Here’s when the GUI makes sense:
 
@@ -2577,7 +2328,7 @@ GUI is great for:
 - Trying unknown containers
 - Seeing how apps behave before committing
 
-If it works and you want to keep it long-term, **convert it to docker-compose later.**
+If it works and you want to keep it long-term, **convert it to docker compose later.**
 
 ---
 
@@ -2592,7 +2343,7 @@ Just remember:
 
 #### ✅ 5. You’re managing only 1–2 containers total
 
-For extremely small setups (1–2 apps total), the overhead of using docker-compose may not feel “worth it” at first.
+For extremely small setups (1–2 apps total), the overhead of using docker compose may not feel “worth it” at first.
 
 However… most people who start here quickly add more containers, and then regret using the GUI. 😅
 
@@ -2605,7 +2356,7 @@ A smart approach:
 1. Use GUI to test and configure a container.
 2. Once you like it, translate the settings into a `docker-compose.yml`.
 3. Remove the GUI version.
-4. Recreate using docker-compose.
+4. Recreate using docker compose.
 
 This allows both learning *and* long-term stability.
 
@@ -2657,7 +2408,7 @@ Need to change a setting on multiple containers? Edit them one by one.
 
 #### ❌ 2. When containers need to talk to each other
 
-Media automation stacks (Sonarr, Radarr, Prowlarr, SABnzbd/qBittorrent, Overseerr, etc.) all communicate behind the scenes.
+Media automation stacks (Sonarr, Radarr, Prowlarr, SABnzbd/qBittorrent, Seerr, etc.) all communicate behind the scenes.
 
 In the GUI, linking them requires:
 
@@ -2668,7 +2419,7 @@ In the GUI, linking them requires:
 
 One wrong path or port = hours of debugging.
 
-With docker-compose? 3 lines of YAML.
+With docker compose? 3 lines of YAML.
 
 ---
 
@@ -2718,12 +2469,12 @@ Want to move your setup to a new NAS or server?
 - Must recreate everything by hand
 - High chance of missing something important
 
-**docker-compose reality:**
+**docker compose reality:**
 
 - Copy `docker-compose.yml`
 - Copy `.env` file
 - Copy your config/data folders
-- Run `docker-compose up -d`
+- Run `sudo docker compose up -d`
 
 Done.
 
@@ -2738,7 +2489,7 @@ GUI:
 - No rollback
 - No Git or backup of config
 
-docker-compose:
+docker compose:
 
 - All config lives in text files
 - Track with Git
@@ -2756,14 +2507,14 @@ If you’re running **Sonarr, Radarr, Plex, VPN, reverse proxy, automation tools
 The GUI is fine for quick experiments.  
 But for something that must **run 24/7 with minimal downtime**, it’s too fragile.
 
-docker-compose is simply more **robust, predictable, and maintainable.**
+docker compose is simply more **robust, predictable, and maintainable.**
 
 ---
 
 #### ✅ Bottom Line:
 
 **The GUI starts easy, but gets harder the more you grow.  
-docker-compose starts harder, but gets easier the more you grow.**
+docker compose starts harder, but gets easier the more you grow.**
 
 If you plan to run:  
 ✅ Media automation  
@@ -2777,20 +2528,20 @@ Then the GUI will become your biggest bottleneck.
 
 ###### ChatGPT said:
 
-### Why docker-compose Is the Right Long-Term Solution
+### Why docker compose Is the Right Long-Term Solution
 
-If you care about building a **stable, scalable, easy-to-maintain home server**, there comes a moment when docker-compose stops being “an option” and becomes **the obvious choice.**
+If you care about building a **stable, scalable, easy-to-maintain home server**, there comes a moment when docker compose stops being “an option” and becomes **the obvious choice.**
 
 It’s not just what *power users* prefer—  
 It’s what makes your entire setup **safer, faster, cleaner, and future-proof.**
 
-Here’s why docker-compose is the long-term solution you will eventually adopt (and be grateful for).
+Here’s why docker compose is the long-term solution you will eventually adopt (and be grateful for).
 
 ---
 
 #### ✅ 1. Everything lives in one file (infrastructure as code)
 
-Instead of clicking settings in the GUI (and forgetting them later), docker-compose stores everything in a single `docker-compose.yml` file:
+Instead of clicking settings in the GUI (and forgetting them later), docker compose stores everything in a single `docker-compose.yml` file:
 
 ```yaml
 services:
@@ -2814,10 +2565,10 @@ All settings are:
 #### ✅ 2. Deploy or rebuild your entire stack with one command
 
 GUI: configure each container manually  
-docker-compose:
+docker compose:
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 - All containers start
@@ -2838,8 +2589,8 @@ Updating in the GUI = delete, recreate, pray.
 Updating with compose:
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 ✅ Configs preserved  
@@ -2856,11 +2607,10 @@ Want to run a media automation stack? Here’s the reality:
 - Sonarr
 - Radarr
 - Lidarr
-- Readarr
 - Prowlarr
 - SABnzbd or qBittorrent
 - Bazarr
-- Overseerr
+- Seerr
 - Plex or Jellyfin
 - Tautulli
 - Unpackerr
@@ -2892,13 +2642,13 @@ To back up your entire environment:
 That’s it.
 
 Restore or migrate?  
-Copy files → `docker-compose up -d` → done.
+Copy files → `sudo docker compose up -d` → done.
 
 ---
 
 #### ✅ 6. True portability: run your stack anywhere
 
-Because docker-compose is just text, you can move your environment from:
+Because docker compose is just text, you can move your environment from:
 
 - Synology NAS → Unraid
 - Synology NAS → mini PC (Proxmox/Ubuntu)
@@ -2906,7 +2656,7 @@ Because docker-compose is just text, you can move your environment from:
 - Local → remote
 - Even to Kubernetes eventually
 
-**docker-compose is universal across platforms.**
+**docker compose is universal across platforms.**
 
 ---
 
@@ -2926,7 +2676,7 @@ No GUI can do this.
 
 #### ✅ 8. Automation and advanced workflows become possible
 
-docker-compose integrates with:
+docker compose integrates with:
 
 - Cron jobs
 - Watchtower (auto updates)
@@ -2956,7 +2706,7 @@ Predictable configurations = stable infrastructure.
 
 #### ✅ 10. It’s how professionals (and smart homelab builders) do it
 
-docker-compose isn’t a hack or workaround—it’s the **industry standard** for multi-container environments.
+docker compose isn’t a hack or workaround—it’s the **industry standard** for multi-container environments.
 
 It’s used in:
 
@@ -2975,7 +2725,7 @@ Once you adopt compose, you’re using the same tools as the pros.
 
 Using the GUI is like assembling furniture without instructions—it might work, but it’s messy and unreliable.
 
-Using docker-compose is like having **blueprints, part numbers, and a rebuild button.**
+Using docker compose is like having **blueprints, part numbers, and a rebuild button.**
 
 If you want:  
 ✅ Stability  
@@ -2986,7 +2736,7 @@ If you want:
 ✅ Complex stacks  
 ✅ Peace of mind
 
-**docker-compose isn’t just “better.” It’s essential.**
+**docker compose isn’t just “better.” It’s essential.**
 
 ## Setting Up a Clean Folder Structure (Best Practice)
 
@@ -3014,7 +2764,7 @@ Let’s break down what each folder is for — and *why* this structure works so
 
 ---
 
-#### 📁 /compose/ — Where your docker-compose files live
+#### 📁 /compose/ — Where your docker compose files live
 
 This folder stores:
 
@@ -3057,7 +2807,7 @@ Example:
     ├── radarr/
     ├── qbittorrent/
     ├── plex/
-    └── overseerr/
+    └── seerr/
 ```
 
 Why this is smart:  
@@ -3068,31 +2818,26 @@ Why this is smart:
 
 ---
 
-#### 📁 /data/ — Where the apps actually store operational data
+#### 📁 `/volume1/docker/<app>/` — app settings, not the library
 
-This is NOT your main media folder (we’ll map that to another shared folder like `/volume1/media`).  
-This folder is for databases, metadata, downloads-in-progress, etc.
-
-Example:
+In the compose file, `DOCKERCONFDIR=/volume1/docker` and the mount is `${DOCKERCONFDIR}/sonarr:/config`. On disk that is `/volume1/docker/sonarr`, not an `appdata` folder and not `/volume1/data`.
 
 ```
-/docker/data/
+/volume1/docker/
     ├── sonarr/
     ├── radarr/
-    ├── prowlarr/
-    └── sabnzbd/
+    ├── qbittorrent/
+    ├── plex/
+    └── seerr/
 ```
 
-Why this is smart:  
-✅ Keeps `/config` clean and lightweight  
-✅ Isolates growing data (like databases or thumbnails)  
-✅ Helps with backup strategies (you may back up configs daily, data weekly, media rarely)
+The library does not go here. Media and downloads are `/volume1/data`.
 
 ---
 
 #### 📁 /logs/ — (Optional, but highly useful)
 
-Some containers generate a lot of logs. Instead of letting them write inside the container or into `/var/lib/docker`, map logs to a dedicated folder.
+Some containers generate a lot of logs. Instead of letting them write inside the container or into `/volume1/@docker`, map logs to a dedicated folder.
 
 Example:
 
@@ -3111,29 +2856,19 @@ Why this is smart:
 
 ---
 
-#### ✅ BONUS: Where to store media and downloads?
+#### ✅ Where media and downloads go
 
-**NOT** inside `/docker`.
+Not inside `/volume1/docker`.
 
-Instead, create separate shared folders like:
+They go in the one `data` share:
 
 ```
-/volume1/media/
-    ├── movies/
-    ├── tv/
-    └── music/
-
-/volume1/downloads/
-    ├── torrents/
-    └── usenet/
+/volume1/data/media/{movies,tv,music}
+/volume1/data/downloads/{torrents,usenet}
 ```
 
-Why this is crucial:  
-✅ Media and downloads are **not Docker-specific**  
-✅ Keeps your Docker folder small and clean  
-✅ Easier permissions management  
-✅ Allows different backup policies  
-✅ Keeps compose files simple and organized
+Same share, so a completed download can be hardlinked into the library instead of copied. That is the whole reason not to split them across `/volume1/data/media` and `/volume1/data/downloads`.
+
 
 ### What Each Folder Is Used For
 
@@ -3172,7 +2907,7 @@ This is where your containers store their **persistent configuration files**—t
 - Plex library settings
 - Sonarr/Radarr indexers, quality profiles
 - qBittorrent settings.json
-- Overseerr user accounts
+- Seerr user accounts
 - API keys, credentials, preferences
 
 **Why it matters:**  
@@ -3186,27 +2921,26 @@ If you lose `/config`, you lose HOURS or DAYS of setup.
 
 ---
 
-#### 📁 3. `/data/` — Databases, Metadata, Working Files
+#### 📁 3. `/volume1/data/` — media and downloads, one share
 
 **Purpose:**  
-This folder stores **dynamic, operational data** that the app generates while running. It’s different from config because it’s often larger and more active.
+On this DS218+ the library and the downloads are one shared folder, `/volume1/data`. That is the [TRaSH Synology layout](https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/). Hardlinks only work when both paths are the same filesystem, and one shared folder is that filesystem.
 
-**Examples:**
+```
+/volume1/data/
+    ├── media/
+    │   ├── movies/
+    │   ├── tv/
+    │   └── music/
+    └── downloads/
+        ├── torrents/
+        └── usenet/
+```
 
-- SQLite or Postgres databases
-- Plex metadata, thumbnails, artwork
-- Sonarr/Radarr history.db
-- Download-in-progress folders
-- Logs (if not separated)
+Sonarr and Radarr databases stay in `/volume1/docker/config/<app>`. They are not this share.
 
-**Why it matters:**  
-✅ Keeps `/config` small and lightweight  
-✅ You can apply different backup strategies:
+Don't also create `/volume1/data/media` and `/volume1/data/downloads`. A second share is a second filesystem, and the import becomes a copy.
 
-- Config: backup daily
-- Data: backup weekly or snapshot
-- Media: maybe don’t back up at all (can be redownloaded)  
-  ✅ Helps performance (you can move `/data` to SSD if needed)
 
 ---
 
@@ -3242,10 +2976,10 @@ Your media isn’t “Docker data”—it’s regular NAS data.
 **Recommended folder structure:**
 
 ```
-/volume1/media/
+/volume1/data/media/
     /movies/
     /tv/
-/volume1/downloads/
+/volume1/data/downloads/
     /torrents/
 /usenet/
 ```
@@ -3320,9 +3054,9 @@ Example:
 - Separating app logic from content becomes difficult
 
 ✅ Instead:  
-Keep media in `/volume1/media/`  
-Keep downloads in `/volume1/downloads/`  
-Mount them into containers through docker-compose.
+Keep media in `/volume1/data/media/`  
+Keep downloads in `/volume1/data/downloads/`  
+Mount them into containers through docker compose.
 
 ---
 
@@ -3346,7 +3080,7 @@ This is VERY common:
 At first glance, this looks organized.  
 But it becomes a problem when:
 
-- You use docker-compose (paths become inconsistent)
+- You use docker compose (paths become inconsistent)
 - You want to separate config vs data vs logs
 - You need different backup strategies
 - You need to scale to 10+ containers
@@ -3362,7 +3096,7 @@ If you create containers from the GUI without planning paths, Synology might put
 
 ```
 /volume1/@docker/volumes/long_random_id/_data
-/var/lib/docker/overlay2/...
+/volume1/@docker/overlay2/...
 ```
 
 **This is the worst-case scenario:**
@@ -3376,7 +3110,7 @@ If you create containers from the GUI without planning paths, Synology might put
 
 ---
 
-#### ❌ Mistake #5: Storing docker-compose files in random places
+#### ❌ Mistake #5: Storing docker compose files in random places
 
 Some people store `docker-compose.yml` in:
 
@@ -3450,11 +3184,11 @@ Let’s break down how good structure pays off over time.
 - You recreate settings manually every time.
 - You pray nothing goes wrong.
 
-**With structure + docker-compose:**
+**With structure + docker compose:**
 
 - Config and data are clearly separated.
 - All settings live in docker-compose.yml and .env.
-- Update with: `docker-compose pull docker-compose up -d`
+- Update with: `sudo docker compose pull` and then `sudo docker compose up -d`
 - Done in 1–2 minutes, safely.
 
 **Time saved per update:** 20–60+ minutes  
@@ -3466,11 +3200,10 @@ Let’s break down how good structure pays off over time.
 
 Not all data is equal. Good structure lets you back up **smartly:**
 
-- `/compose` → small, must be backed up daily
-- `/config` → critical, back up daily or snapshot
-- `/data` → moderate, back up weekly or as needed
-- `/logs` → optional, rotate or discard
-- `/media` → often not backed up (can be re-downloaded)
+- `/volume1/docker` compose files and `.env` → small, back these up
+- `/volume1/docker/config` → the part you cannot get back by redownloading
+- `/volume1/data/downloads` → a queue, optional
+- `/volume1/data/media` → the library. It is on the same share as downloads so hardlinks work. Don't "back up all of `/volume1/data`" unless you mean to copy the library too.
 
 **Result:** Efficient backups that don’t waste time or terabytes.
 
@@ -3489,7 +3222,7 @@ Not all data is equal. Good structure lets you back up **smartly:**
 
 1. Copy `/docker` and media folders
 2. Copy compose files
-3. Run `docker-compose up -d`
+3. Run `sudo docker compose up -d`
 4. Everything works
 
 **Migration time:** 10–30 minutes instead of days
@@ -3507,13 +3240,13 @@ For example:
 - Logs? → `/logs/appname`
 - Compose config wrong? → `/compose/stack/docker-compose.yml`
 
-No guessing. No hunting. No digging through `/var/lib/docker` or DSM’s cryptic directories.
+No guessing. No hunting. No digging through `/volume1/@docker` or DSM’s cryptic directories.
 
 **Result:** Fix issues in minutes, not hours.
 
 ---
 
-#### ✅ 5. Consistent volume mapping in docker-compose
+#### ✅ 5. Consistent volume mapping in docker compose
 
 Consistent folder structure means your compose file is clean and readable:
 
@@ -3521,8 +3254,8 @@ Consistent folder structure means your compose file is clean and readable:
 volumes:
   - /volume1/docker/config/sonarr:/config
   - /volume1/docker/data/sonarr:/data
-  - /volume1/media/tv:/tv
-  - /volume1/downloads:/downloads
+  - /volume1/data/media/tv:/tv
+  - /volume1/data/downloads:/downloads
 ```
 
 No random paths. No surprises. Easy to copy/paste patterns across apps.
@@ -3531,7 +3264,7 @@ No random paths. No surprises. Easy to copy/paste patterns across apps.
 
 #### ✅ 6. Easier to scale (add new containers without chaos)
 
-When you want to add a new app (say Bazarr or Readarr), you already know:
+When you want to add a new app (say Bazarr), you already know:
 
 - Where its config goes
 - Where its data goes
@@ -3613,10 +3346,10 @@ Example:
 
 ```
 Username: docker
-PUID: 1030
+PUID: 1027
 ```
 
-If a Docker container runs as PUID `1026`, it behaves exactly like **you** when accessing files.
+If a Docker container runs as PUID `1027`, it behaves exactly like **you** when accessing files.
 
 ---
 
@@ -3630,10 +3363,10 @@ Example:
 
 ```
 Primary Group: dockergroup
-PGID: 65356
+PGID: 65536
 ```
 
-If a container runs with `PGID=100`, it inherits the permissions of the `users` group on your NAS.
+If a container runs with `PGID=65536`, it inherits whatever group that number is on this NAS. Run `id <username>` and read the group name. Don't label `65536` as `users` unless `id` says so.
 
 ---
 
@@ -3659,8 +3392,8 @@ Result?
 Most well-made container images (especially from LinuxServer.io) let you specify:
 
 ```
-PUID=1030  # your user ID
-PGID=65356 # your group ID
+PUID=1027  # your user ID
+PGID=65536 # your group ID
 ```
 
 This tells the container:
@@ -3714,7 +3447,7 @@ Example:
 
 ```
 Group: dockergroup
-PGID (GID): 65356
+PGID (GID): 65536
 ```
 
 Groups are important because **permissions can be assigned to a whole group.**
@@ -3725,7 +3458,7 @@ Groups are important because **permissions can be assigned to a whole group.**
 
 When you create a user, Synology often puts them in common groups like:
 
-- `users` → PGID 100 (most common default)
+- `users` is often PGID 100. It is not on this NAS. `id <username>` here prints PGID `65536`. Use that output, not the common default.
 - `administrators` → admin-level access in DSM
 - Custom groups → if you make them
 
@@ -3749,17 +3482,14 @@ So for Docker containers to access shared folders, you must:
 
 ---
 
-#### ✅ 5. Why “root” inside containers can still fail on Synology
+#### ✅ 5. Root in a container is not a permission strategy
 
-Some users think:
+"If it runs as root, it can do anything" is too strong. "DSM ACLs will always stop it" is also too strong.
 
-> “If a container runs as root, it can do anything.”
+A bind mount is the NAS filesystem. A root process in the container is not the DSM user you set in the ACL, and it can write anywhere the engine can write on that mount. That is wider than the account you think you are using. It can also still trip over a share the container's path isn't allowed to use, and then you're debugging two permission systems at once.
 
-**Wrong.**  
-Root inside the container does **not** automatically bypass DSM shared folder permissions.  
-Synology’s ACLs can still block access.
+Run the LinuxServer images as the PUID and PGID from `id <username>`. On this DS218+ that is `1027` and `65536`. Give that user access on the share. Don't use root inside the container as the fix.
 
-So running everything as root is NOT a safe or reliable solution—and it can cause major security risks.
 
 ---
 
@@ -3834,11 +3564,11 @@ id yourusername
 **Example output:**
 
 ```
-uid=1026(yourusername) gid=100(users) groups=100(users), 101(administrators)
+uid=1027(yourusername) gid=65536(yourgroup) groups=65536(yourgroup), 101(administrators)
 ```
 
-✅ **PUID = 1030**  
-✅ **PGID = 65356**
+✅ **PUID = 1027**  
+✅ **PGID = 65536**
 
 That’s it! You now have your PUID and PGID.
 
@@ -3872,7 +3602,7 @@ cat /etc/passwd
 You’ll see something like:
 
 ```
-yourusername:x:1026:100::/var/services/homes/yourusername:/usr/sbin/nologin
+yourusername:x:1027:65536::/var/services/homes/yourusername:/usr/sbin/nologin
 ```
 
 The format is:
@@ -3896,18 +3626,18 @@ So:
 
 ---
 
-#### ✅ Example (You’ll use something like this in docker-compose)
+#### ✅ Example (You’ll use something like this in docker compose)
 
 ```
 environment:
-  - PUID=1030
-  - PGID=65356
+  - PUID=1027
+  - PGID=65536
   - TZ=America/New_York
 ```
 
 Now, Docker containers will access files with the **same permissions as your DSM user.**
 
-### How to Use PUID/PGID in docker-compose
+### How to Use PUID/PGID in docker compose
 
 Now that you’ve found your **PUID** (user ID) and **PGID** (group ID), you’ll wire them into your containers so they read/write files as **your DSM user**. This is the clean, safe way to avoid permission weirdness on Synology.
 
@@ -3922,18 +3652,17 @@ Create your stack folder (e.g., `/volume1/docker/compose/media-stack/`) and add:
 **`.env`**
 
 ```
-PUID=1026
-PGID=100
+PUID=1027
+PGID=65536
 TZ=America/Chicago
 DOCKER_ROOT=/volume1/docker
-MEDIA_ROOT=/volume1/media
-DL_ROOT=/volume1/downloads
+MEDIA_ROOT=/volume1/data/media
+DL_ROOT=/volume1/data/downloads
 ```
 
 **`docker-compose.yml`**
 
 ```yaml
-version: "3.9"
 services:
   example-app:
     image: lscr.io/linuxserver/example-app:1.2.3
@@ -4057,12 +3786,11 @@ Even with correct PUID/PGID, existing folders might be owned by `root` or anothe
 **Via SSH:**
 
 ```bash
-sudo chown -R 1026:100 /volume1/docker
-sudo chown -R 1026:100 /volume1/media
-sudo chown -R 1026:100 /volume1/downloads
+sudo chown -R 1027:65536 /volume1/docker
+sudo chown -R 1027:65536 /volume1/data
 ```
 
-Replace `1026:100` with your `PUID:PGID`.
+`1027:65536` is this DS218+. Yours comes from `id <username>`. Scope the command to `/volume1/docker` and `/volume1/data` only. `chown -R` walks every file under the path. It does not update the DSM ACL, and it is the wrong tool for a share you have not looked at.
 
 **Via DSM File Station:**
 
@@ -4076,7 +3804,7 @@ Replace `1026:100` with your `PUID:PGID`.
 
 #### 🧾 Optional niceties
 
-- **`UMASK`**: Many LinuxServer images support `UMASK_SET` (e.g., `002`), controlling default file permissions created by the app. `environment: - UMASK_SET=002`
+- **`UMASK`**: Many LinuxServer images support `UMASK` (e.g., `002`), controlling default file permissions created by the app. `environment: - UMASK=002`
 - **Log limits**: Prevent runaway logs from filling disks. `logging: driver: "json-file" options: max-size: "10m" max-file: "3"`
 - **Read-only mounts**: For safety, mount media as read-only when the app only needs to read. `- ${MEDIA_ROOT}:/media:ro`
 
@@ -4109,12 +3837,12 @@ Let’s break down how to stay out of permission hell.
 
 As covered earlier—this is the foundation.
 
-**In docker-compose:**
+**In docker compose:**
 
 ```
 environment:
-  - PUID=1030
-  - PGID=65356
+  - PUID=1027
+  - PGID=65536
 ```
 
 This tells the container to run as **your DSM user**, so it inherits your access rights.
@@ -4147,12 +3875,11 @@ Even with correct permissions, old files may still be owned by `root` or another
 **Fix via SSH:**
 
 ```bash
-sudo chown -R 1026:100 /volume1/docker
-sudo chown -R 1026:100 /volume1/media
-sudo chown -R 1026:100 /volume1/downloads
+sudo chown -R 1027:65536 /volume1/docker
+sudo chown -R 1027:65536 /volume1/data
 ```
 
-Replace `1026:100` with your actual PUID:PGID.
+Those are the two shares on this NAS. `chown -R` rewrites everything under the path, so do not aim it at `/volume1`. Run `id <username>` and use your own PUID and PGID. `chown` does not change the DSM shared-folder ACL.
 
 Or use DSM File Station:
 
@@ -4169,7 +3896,7 @@ Or use DSM File Station:
 
 ```
 /config:/config
-/media:/volume1/media
+/media:/volume1/data/media
 /data:/volume1/docker/data
 ```
 
@@ -4179,8 +3906,8 @@ Container doesn’t know where it is writing → permission conflicts.
 
 ```
 /volume1/docker/config/app:/config
-/volume1/media:/media
-/volume1/downloads:/downloads
+/volume1/data/media:/media
+/volume1/data/downloads:/downloads
 ```
 
 ✅ Use absolute, consistent paths  
@@ -4229,13 +3956,12 @@ If Plex, Sonarr, Radarr, qBittorrent, and Bazarr all access the same `/media` or
 
 ---
 
-#### ✅ 8. Pro tip: Use the `users` group as your PGID
+#### ✅ 8. Pro tip: One PGID for the whole stack
 
-Most Synology users belong to the `users` group (GID 100).  
-If all containers use `PGID=100`, they all share group-level access.
+Use the same PGID on every LinuxServer service. On this DS218+ that is `65536`, from `id <username>`. The `users` group is often `100` on Synology. It is not the number this box uses. Copying `100` because a guide said "users" is how the permissions drift.
 
-✅ This makes inter-container file access consistent and safe  
-✅ Avoids syncing issues between apps
+✅ Same PUID and PGID on Sonarr, Radarr, Bazarr, qBittorrent, and Plex  
+✅ Seerr is the exception: it runs as UID 1000 and ignores PUID/PGID
 
 ---
 
@@ -4244,7 +3970,7 @@ If all containers use `PGID=100`, they all share group-level access.
 Use:
 
 ```bash
-docker-compose logs appname
+sudo docker compose logs appname
 ```
 
 or
@@ -4395,7 +4121,7 @@ Once the image is downloaded, the next step in the GUI is to **create the contai
 ✅ **Ports** – how the container communicates with your network  
 ✅ **Volumes** – how the container stores data outside itself (so it survives restarts and updates)
 
-Understanding these two concepts is CRITICAL before moving to docker-compose, so let’s break them down in the GUI.
+Understanding these two concepts is CRITICAL before moving to docker compose, so let’s break them down in the GUI.
 
 ---
 
@@ -4483,9 +4209,9 @@ Local path (host)      →   Container path
 If your app needs access to other shared folders (e.g., Plex, Sonarr, Radarr, qBittorrent), mount them too:
 
 ```
-/volume1/media/tv         → /tv
-/volume1/media/movies     → /movies
-/volume1/downloads        → /downloads
+/volume1/data/media/tv         → /tv
+/volume1/data/media/movies     → /movies
+/volume1/data/downloads        → /downloads
 ```
 
 **Make paths consistent across apps!**  
@@ -4510,8 +4236,8 @@ Otherwise: **Permission Denied** nightmares.
 | --- | --- | --- |
 | Ports | Expose web/app access | `7878:7878` (Radarr) |
 | Volumes | Persist config/data | `/docker/config/radarr:/config` |
-| Media mounts | Share media | `/volume1/media/movies:/movies` |
-| Download mounts | Share completed downloads | `/volume1/downloads:/downloads` |
+| Media mounts | Share media | `/volume1/data/media/movies:/movies` |
+| Download mounts | Share completed downloads | `/volume1/data/downloads:/downloads` |
 
 Get these two things right, and 80% of your container will just *work.*
 
@@ -4616,7 +4342,7 @@ With `unless-stopped`:
 
 ---
 
-#### ✅ Bonus: docker-compose makes this even easier
+#### ✅ Bonus: docker compose makes this even easier
 
 Instead of clicking menus, in compose you just add:
 
@@ -4625,7 +4351,7 @@ restart: unless-stopped
 ```
 
 One line per service = total reliability.  
-This is one of MANY reasons docker-compose is superior.
+This is one of MANY reasons docker compose is superior.
 
 ### Starting the Container
 
@@ -4736,7 +4462,7 @@ This single container represents everything you’ll need for complex stacks lat
 - Permissions
 - Restart policies
 
-Once you’re comfortable doing this manually, you’ll truly appreciate the **simplicity of docker-compose**, which automates all these steps with one file.
+Once you’re comfortable doing this manually, you’ll truly appreciate the **simplicity of docker compose**, which automates all these steps with one file.
 
 ### Where the GUI Falls Short (No env files, painful edits, no version control)
 
@@ -4751,8 +4477,8 @@ Here’s where the wheels fall off:
 
 In the GUI, you must manually enter environment variables like:
 
-- `PUID=1026`
-- `PGID=100`
+- `PUID=1027`
+- `PGID=65536`
 - `TZ=America/Chicago`
 - API keys
 - Database credentials
@@ -4765,7 +4491,7 @@ In the GUI, you must manually enter environment variables like:
 - Must re-enter everything if you recreate the container
 - No way to reuse variables across containers
 
-With docker-compose, `.env` files centralize everything. One change applies everywhere.
+With docker compose, `.env` files centralize everything. One change applies everywhere.
 
 ---
 
@@ -4788,10 +4514,10 @@ Worse: Certain changes (like ports or volume mappings) **force you to delete and
 ✅ You redo everything from memory  
 ✅ You pray you didn’t miss something
 
-In docker-compose:
+In docker compose:
 
 - Edit one line in `docker-compose.yml`
-- `docker-compose up -d`
+- `sudo docker compose up -d`
 
 Done in seconds.
 
@@ -4807,7 +4533,7 @@ In GUI:
 - You can’t share configurations.
 - You can’t store your setup in GitHub or a backup.
 
-In docker-compose:
+In docker compose:
 
 - Every change is saved in text.
 - You can use Git for history.
@@ -4826,7 +4552,7 @@ With GUI:
 - Every environment variable is manual.
 - There is no way to script or automate anything.
 
-With docker-compose:
+With docker compose:
 
 - One file defines everything.
 - One command deploys everything.
@@ -4846,7 +4572,7 @@ You can’t define:
 - Healthchecks
 - Dependencies
 
-docker-compose was DESIGNED for multi-service apps. GUI was not.
+docker compose was DESIGNED for multi-service apps. GUI was not.
 
 ---
 
@@ -4864,7 +4590,7 @@ With compose:
 
 - Copy `docker-compose.yml` + `.env` + config folders
 - Paste onto ANY server (Synology, Unraid, Proxmox, Ubuntu, cloud, etc.)
-- Run `docker-compose up -d`
+- Run `sudo docker compose up -d`
 - Done.
 
 Your infrastructure is now **portable and future-proof.**
@@ -4884,14 +4610,14 @@ In compose:
 
 - Everything is transparent
 - You see exactly how containers link
-- Logs can be streamed with `docker-compose logs -f`
+- Logs can be streamed with `sudo docker compose logs -f`
 - Issues are easier to isolate
 
 ---
 
-#### ✅ The GUI is good for learning. docker-compose is good for living.
+#### ✅ The GUI is good for learning. docker compose is good for living.
 
-| Task | GUI | docker-compose |
+| Task | GUI | docker compose |
 | --- | --- | --- |
 | Testing one container | ✅ Easy | ✅ Easy |
 | Long-term reliability | ❌ Painful | ✅ Rock solid |
@@ -4910,19 +4636,19 @@ In compose:
 The GUI is like using training wheels—great for your first ride.  
 But if you want to build a **self-hosted media stack, email server, VPN, or any serious system**, those training wheels eventually slow you down or crash you.
 
-**docker-compose isn’t just the better way…  
+**docker compose isn’t just the better way…  
 It’s the only scalable way.**
 
-## The Better Way: Running Containers with docker-compose
+## The Better Way: Running Containers with docker compose
 
-### Why docker-compose is Superior
+### Why docker compose is Superior
 
-If the Container Manager GUI is “click to deploy,” then docker-compose is **“define your entire system in one file and run it with a single command.”**
+If the Container Manager GUI is “click to deploy,” then docker compose is **“define your entire system in one file and run it with a single command.”**
 
 It does everything the GUI can do…  
 **plus everything the GUI *can’t*** — and it does it better, faster, cleaner, and more reliably.
 
-Here’s exactly why docker-compose is the long-term solution for Synology users and homelab builders.
+Here’s exactly why docker compose is the long-term solution for Synology users and homelab builders.
 
 ---
 
@@ -4942,8 +4668,8 @@ services:
       - /media/tv:/tv
       - /downloads:/downloads
     environment:
-      - PUID=1030
-      - PGID=65356
+      - PUID=1027
+      - PGID=65536
     restart: unless-stopped
 ```
 
@@ -4954,10 +4680,10 @@ Readable. Reusable. Backed up. Version controlled.
 
 #### ✅ 2. Deploy or rebuild EVERYTHING with one command
 
-In docker-compose:
+In docker compose:
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 That’s it.  
@@ -4980,8 +4706,8 @@ Updating containers manually in the GUI = delete + recreate + re-enter settings 
 With compose:
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 ✅ Keeps your settings  
@@ -5000,7 +4726,7 @@ Your media automation setup might include:
 - Radarr
 - Prowlarr
 - SABnzbd/qBittorrent
-- Overseerr
+- Seerr
 - Bazarr
 - Unpackerr
 - Plex/Jellyfin
@@ -5010,7 +4736,7 @@ Your media automation setup might include:
 In the GUI?  
 **Absolute chaos.**
 
-In docker-compose?  
+In docker compose?  
 One stack. One file.  
 All services. One command.
 
@@ -5045,10 +4771,10 @@ No static IPs. No guesswork. No collisions.
 Store sensitive values and global config in a `.env` file:
 
 ```
-PUID=1030
-PGID=65356
+PUID=1027
+PGID=65536
 TZ=America/Chicago
-MEDIA_ROOT=/volume1/media
+MEDIA_ROOT=/volume1/data/media
 ```
 
 Then just reference them in compose:
@@ -5079,13 +4805,13 @@ Which means you can put it in Git (`git init`) and now you have:
 - Share your setup or replicate it anywhere
 
 GUI = no history  
-docker-compose = infinite history
+docker compose = infinite history
 
 ---
 
 #### ✅ 8. Portability (Synology today, Proxmox tomorrow)
 
-docker-compose is **platform-independent.**  
+docker compose is **platform-independent.**  
 It doesn’t lock you into Synology. You can run the same stack on:
 
 - Synology NAS
@@ -5103,9 +4829,9 @@ Your infrastructure is now **future-proof.**
 
 #### ✅ 9. Easier troubleshooting, clearer visibility
 
-- `docker-compose logs -f` = live logs from all services
-- `docker-compose ps` = which containers are running
-- `docker-compose config` = validate config
+- `sudo docker compose logs -f` = live logs from all services
+- `sudo docker compose ps` = which containers are running
+- `sudo docker compose config` = validate config
 - Everything in one file = instant visibility
 
 No blind clicking. No guessing.  
@@ -5115,7 +4841,7 @@ No blind clicking. No guessing.
 
 #### ✅ 10. Professional, reliable, maintainable
 
-docker-compose is used by:
+docker compose is used by:
 
 - DevOps engineers
 - Software teams
@@ -5126,14 +4852,14 @@ docker-compose is used by:
 It’s not a “hack.”  
 It’s **the standard** for managing multi-container applications.
 
-If you want your NAS to run like a real server (and not a toy), docker-compose is the way.
+If you want your NAS to run like a real server (and not a toy), docker compose is the way.
 
 ---
 
 #### ✅ Bottom Line:
 
 **The GUI is fine to learn with.  
-docker-compose is the way you actually live with Docker.**
+docker compose is the way you actually live with Docker.**
 
 It gives you:  
 ✅ Reliability  
@@ -5148,12 +4874,12 @@ Once you switch, you’ll wonder why you ever used the GUI.
 
 ### Enable SSH Access on Synology
 
-To use docker-compose (and unlock the full power of Docker), you need access to the **command line (CLI)** on your Synology NAS. The GUI simply doesn’t provide enough control.
+To use docker compose (and unlock the full power of Docker), you need access to the **command line (CLI)** on your Synology NAS. The GUI simply doesn’t provide enough control.
 
 The good news?  
 Enabling SSH on Synology is quick, safe, and opens the door to everything advanced users do:  
 ✅ docker CLI  
-✅ docker-compose  
+✅ docker compose  
 ✅ File and folder management  
 ✅ Permission fixes  
 ✅ Backup automation  
@@ -5234,7 +4960,7 @@ You should see Docker version, CPU, storage driver, etc.
 
 #### ✅ If these commands work → Docker Engine is running and ready.
 
-Now you’re ready to use docker-compose.
+Now you’re ready to use docker compose.
 
 #### ✅ Step 7 (Optional but recommended): Enable persistent SSH access
 
@@ -5250,17 +4976,17 @@ However, if **you care about security**, consider:
 
 We’ll cover these in the **Security Best Practices** section later.
 
-#### ✅ Why SSH is essential for docker-compose
+#### ✅ Why SSH is essential for docker compose
 
 With SSH access, you can:
 
 - Navigate directories (`cd /volume1/docker/compose`)
 - Create files (`docker-compose.yml`, `.env`)
 - Run:
-  - `docker-compose up -d`
-  - `docker-compose ps`
-  - `docker-compose pull`
-  - `docker-compose logs -f`
+  - `sudo docker compose up -d`
+  - `sudo docker compose ps`
+  - `sudo docker compose pull`
+  - `sudo docker compose logs -f`
 - Fix permissions with `chown` and `chmod`
 - Run custom scripts or backups
 - Debug issues in seconds instead of fighting the GUI
@@ -5269,206 +4995,22 @@ With SSH access, you can:
 
 Enabling SSH transforms your Synology from a “NAS appliance” into a **true Linux server** with full Docker control.
 
-**docker-compose requires SSH.**  
+**docker compose requires SSH.**  
 So enabling SSH is the **first real step** toward building a reliable, automated, professional Docker environment.
 
-### Optional: Install docker-compose (If Needed)
+### docker compose is already there
 
-Here’s some great news:  
-**On modern Synology DSM versions (7.1+), docker-compose is often already installed.**
-
-Yep — you might not need to install anything at all.
-
-But there’s a catch…
-
-- Some DSM versions include an **older** version of docker-compose.
-- Some models **don’t include it** at all.
-- The **newer “Compose V2” plugin** might be present instead of the old `docker-compose` binary.
-
-So let’s walk through how to check, and what to do if you need to install it manually.
-
----
-
-#### ✅ Step 1: Check if docker-compose is already installed
-
-SSH into your NAS and run:
+On DSM 7.2, Container Manager ships the Compose v2 plugin. Check it:
 
 ```bash
-docker-compose --version
+sudo docker compose version
 ```
 
-**Example outputs:**
-
-```bash
-docker-compose version 1.29.2, build 5becea4c
-```
-
-✅ Compose V1 installed (works fine)
-
-```bash
-docker compose version v2.20.2
-```
-
-✅ Compose V2 plugin installed (even better)
-
-```
-command not found
-```
-
-❌ Not installed
-
----
-
-#### ✅ Compose V1 vs V2: What’s the difference?
-
-- **Compose V1:** Legacy Python-based tool (`docker-compose`)
-- **Compose V2:** New official Docker plugin (`docker compose` with a space)
-
-Both work the same for our purposes, but:  
-✅ V2 is actively maintained  
-✅ V2 has newer features  
-✅ V2 is the future  
-✅ V2 syntax is nearly identical
-
-Good news: **If you have either version, you’re good to go.**
-
----
-
-#### ✅ Step 2: Try the V2 syntax (just in case)
-
-Even if V1 appears missing, try:
-
-```bash
-docker compose version
-```
-
-Notice the space!
-
-If you see a version number → You already have Docker Compose V2 installed ✅
-
-**Use `docker compose` instead of `docker-compose` in all commands.**
-
----
-
-#### ✅ Step 3: If neither works… install it (easy method)
-
-If your NAS doesn’t include compose, here are your options:
-
-##### ✅ Option A (Best): Use a compose container (like Portainer or Dozzle with stacks)
-
-Some tools (e.g., **Portainer** or **Dockge**) come with compose support and can manage stacks directly.  
-We’ll cover Portainer in a later section — it’s awesome.
-
----
-
-##### ✅ Option B: Install compose manually (binary method)
-
-This works on most Synology models.
-
-1. Find your architecture:
-
-```
-uname -m
-```
-
-- `x86_64` → Intel/AMD (good)
-- `aarch64` or `armv7` → ARM (older models, Docker may not work anyway)
-
-1. Download docker-compose binary:
-
-```bash
-sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" 
-  -o /usr/local/bin/docker-compose
-```
-
-1. Make it executable:
-
-```bash
-sudo chmod +x /usr/local/bin/docker-compose
-```
-
-1. Verify:
-
-```bash
-docker-compose --version
-```
-
-✅ You now have docker-compose V1 installed manually.
-
----
-
-##### ✅ Option C: Use Docker Compose V2 plugin (advanced)
-
-You can install Compose V2 as a CLI plugin. This requires extra steps and may be overwritten by DSM updates.  
-Best suited for users familiar with Linux package managers or Docker plugin paths.
-
----
-
-#### ✅ Step 4: Where should docker-compose live?
-
-The best location:
-
-```
-/usr/local/bin/docker-compose
-```
-
-Why?  
-✅ In your PATH (so you can run it from anywhere)  
-✅ Survives reboots  
-✅ Standard Linux convention
-
----
-
-#### ✅ Step 5: (Optional) Create an alias for convenience
-
-If you only have V2 installed (`docker compose` with a space), but your muscle memory prefers `docker-compose`, add this:
-
-Edit `~/.profile` or `~/.bashrc`:
-
-```
-alias docker-compose='docker compose'
-```
-
-Reload:
-
-```bash
-source ~/.profile
-```
-
-Now either command works. 🎉
-
----
-
-#### ✅ Step 6: Test it!
-
-Run:
-
-```bash
-docker compose version
-docker-compose version
-```
-
-(whichever one you’re using)
-
-If you see version output → ✅ You’re ready for docker-compose!
-
----
-
-#### ✅ Bottom Line:
-
-**Most Synology DSM 7 users already have docker-compose (V1 or V2).**  
-If not, you can still install it easily using the binary method or use tools like Portainer/Dockge.
-
-Once docker-compose is available, you unlock:  
-✅ Multi-container stacks  
-✅ One-command deployments  
-✅ Easy updates  
-✅ Clean backups  
-✅ Full automation
+That is `docker compose` with a space, run with sudo. The old `docker compose` binary is not what this guide uses. Do not curl a compose release into `/usr/local/bin`. If that command prints a version, you are done. A Container Manager project runs the same file.
 
 ### Create a docker-compose.yml File
 
-Now that docker-compose is available on your Synology NAS, it’s time to create the **single most important file in your entire Docker setup**:
+Now that docker compose is available on your Synology NAS, it’s time to create the **single most important file in your entire Docker setup**:
 
 `docker-compose.yml`
 
@@ -5536,8 +5078,6 @@ docker-compose.yml
 Here’s a minimal, clean template to start with:
 
 ```yaml
-version: "3.9"
-
 services:
   # Example service
   appname:
@@ -5596,8 +5136,8 @@ Here are the golden rules:
 
 ```
 environment:
-  - PUID=1030
-  - PGID=65356
+  - PUID=1027
+  - PGID=65536
 ```
 
 ✅ Key-value pairs use `:` colon with a space:
@@ -5615,13 +5155,13 @@ restart: unless-stopped
 Run this command to check for syntax errors:
 
 ```bash
-docker-compose config
+sudo docker compose config
 ```
 
 or (depending on version):
 
 ```bash
-docker compose config
+sudo docker compose config
 ```
 
 If it prints the config without errors → ✅ You’re good to go  
@@ -5634,8 +5174,6 @@ If there’s a YAML mistake → It will point it out before anything breaks
 Instead of throwing all 10 containers into your first compose file, start with **one simple container**, like this:
 
 ```yaml
-version: "3.9"
-
 services:
   uptime-kuma:
     image: louislam/uptime-kuma:latest
@@ -5650,7 +5188,7 @@ services:
 Then:
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 If it works — congrats! You’ve just deployed your first container using compose. 🎉
@@ -5708,14 +5246,14 @@ Compose automatically loads variables from `.env` in the current working directo
 
 ```
 # --- Identity & timezone ---
-PUID=1026
-PGID=100
+PUID=1027
+PGID=65536
 TZ=America/Chicago
 
 # --- Base paths (adjust to your NAS layout) ---
 DOCKER_ROOT=/volume1/docker
-MEDIA_ROOT=/volume1/media
-DL_ROOT=/volume1/downloads
+MEDIA_ROOT=/volume1/data/media
+DL_ROOT=/volume1/data/downloads
 LOG_ROOT=/volume1/docker/logs
 
 # --- Network (optional custom bridge) ---
@@ -5787,9 +5325,9 @@ This makes your compose files read like documentation.
 From the stack folder:
 
 ```bash
-docker compose config
+sudo docker compose config
 # or
-docker-compose config
+sudo docker compose config
 ```
 
 Compose will render a merged, interpolated config.  
@@ -5855,7 +5393,7 @@ Many images echo environment variables on startup. Avoid naming secrets in ways 
 - Your YAML stays clean, portable, and safe to share
 - Changes become **instant** and **system-wide**
 
-### Example docker-compose Stack (e.g., Portainer or Nginx)
+### Example docker compose Stack (e.g., Portainer or Nginx)
 
 Let’s deploy a tiny—but genuinely useful—stack that proves the whole workflow:
 
@@ -5882,8 +5420,8 @@ We’ll use the `.env` you created to keep things clean and portable.
 **`.env` (add/confirm these keys):**
 
 ```
-PUID=1026
-PGID=100
+PUID=1027
+PGID=65536
 TZ=America/Chicago
 
 DOCKER_ROOT=/volume1/docker
@@ -5903,8 +5441,6 @@ STACK_NETWORK=infra_net
 #### `docker-compose.yml` (copy/paste)
 
 ```yaml
-version: "3.9"
-
 networks:
   ${STACK_NETWORK}:
     driver: bridge
@@ -6027,9 +5563,9 @@ ls -la
 Catches YAML or variable mistakes before anything runs.
 
 ```bash
-docker compose config   # Compose V2
+sudo docker compose config   # Compose V2
 # or
-docker-compose config   # Compose V1
+sudo docker compose config   # Compose V1
 ```
 
 If this prints a merged config with no errors → you’re good.
@@ -6039,9 +5575,9 @@ If this prints a merged config with no errors → you’re good.
 #### ✅ 3) Launch in detached mode
 
 ```bash
-docker compose up -d
+sudo docker compose up -d
 # or
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 **What this does:**
@@ -6057,9 +5593,9 @@ docker-compose up -d
 #### ✅ 4) Confirm everything is running
 
 ```bash
-docker compose ps
+sudo docker compose ps
 # or
-docker-compose ps
+sudo docker compose ps
 ```
 
 You should see `portainer` and `nginx-proxy-manager` in `Up` state with their mapped ports.
@@ -6080,21 +5616,21 @@ You should see `portainer` and `nginx-proxy-manager` in `Up` state with their ma
 **See live logs for everything at once:**
 
 ```bash
-docker compose logs -f
+sudo docker compose logs -f
 # or
-docker-compose logs -f
+sudo docker compose logs -f
 ```
 
 **See logs for one service:**
 
 ```bash
-docker compose logs -f portainer
+sudo docker compose logs -f portainer
 ```
 
 **Container won’t start? Common culprits:**
 
 - **Folders don’t exist** → pre-create them (File Station or CLI) `mkdir -p /volume1/docker/config/npm /volume1/docker/data/npm /volume1/docker/data/portainer`
-- **Permissions** (PUID/PGID mismatch) → fix ownership once `sudo chown -R 1026:100 /volume1/docker`
+- **Permissions** (PUID/PGID mismatch) → fix ownership once `sudo chown -R 1027:65536 /volume1/docker`
 - **Port conflicts** (80/443/81/9443 in use) → change ports in `.env`, `up -d` again
 
 ---
@@ -6104,11 +5640,11 @@ docker compose logs -f portainer
 Pull new images and recreate cleanly **without losing config**:
 
 ```bash
-docker compose pull
-docker compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 # or V1:
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 ---
@@ -6118,13 +5654,13 @@ docker-compose up -d
 **Stop (keeps containers):**
 
 ```bash
-docker compose stop
+sudo docker compose stop
 ```
 
 **Down (removes containers, keeps bind-mounted data):**
 
 ```bash
-docker compose down
+sudo docker compose down
 ```
 
 Your configs persist in `/volume1/docker/...`, so bringing the stack back is always one command away.
@@ -6158,27 +5694,27 @@ You’ve launched a stack—nice. Daily operations boil down to **four moves**: 
 **All services (live stream):**
 
 ```bash
-docker compose logs -f
+sudo docker compose logs -f
 # or
-docker-compose logs -f
+sudo docker compose logs -f
 ```
 
 **Single service (e.g., Sonarr):**
 
 ```bash
-docker compose logs -f sonarr
+sudo docker compose logs -f sonarr
 ```
 
 **Show last N lines (handy for crashes):**
 
 ```bash
-docker compose logs --tail=200 sonarr
+sudo docker compose logs --tail=200 sonarr
 ```
 
 **Quick health snapshot (status/ports):**
 
 ```bash
-docker compose ps
+sudo docker compose ps
 ```
 
 > Tip: If logs explode in size, add log limits per service:
@@ -6198,23 +5734,23 @@ logging:
 **Restart one service:**
 
 ```bash
-docker compose restart radarr
+sudo docker compose restart radarr
 ```
 
 **Restart the whole stack:**
 
 ```bash
-docker compose restart
+sudo docker compose restart
 ```
 
 **Hard restart (stop then start) for a stubborn service:**
 
 ```bash
-docker compose stop qbittorrent
-docker compose start qbittorrent
+sudo docker compose stop qbittorrent
+sudo docker compose start qbittorrent
 ```
 
-> Pro move: If a container flaps (restarts repeatedly), check `docker compose logs -f <service>` for permission or port conflicts.
+> Pro move: If a container flaps (restarts repeatedly), check `sudo docker compose logs -f <service>` for permission or port conflicts.
 
 ---
 
@@ -6223,19 +5759,19 @@ docker compose start qbittorrent
 **Stop all services (keeps containers/images/volumes):**
 
 ```bash
-docker compose stop
+sudo docker compose stop
 ```
 
 **Start again later:**
 
 ```bash
-docker compose start
+sudo docker compose start
 ```
 
 **Bring everything down (removes containers, keeps bind-mounted data):**
 
 ```bash
-docker compose down
+sudo docker compose down
 ```
 
 > You can safely run `down` anytime—your **configs and data** live in your mapped folders (`/docker/config`, `/docker/data`), not inside the containers.
@@ -6249,13 +5785,13 @@ If you edited `docker-compose.yml` (ports, volumes, env vars) and need Docker to
 **Recreate just one service (no data loss):**
 
 ```bash
-docker compose up -d --force-recreate sonarr
+sudo docker compose up -d --force-recreate sonarr
 ```
 
 **Recreate after changing image build args or to purge stale layers:**
 
 ```bash
-docker compose up -d --build sonarr
+sudo docker compose up -d --build sonarr
 ```
 
 ---
@@ -6265,19 +5801,19 @@ docker compose up -d --build sonarr
 **Pull latest images for the stack:**
 
 ```bash
-docker compose pull
+sudo docker compose pull
 ```
 
 **Recreate containers using the new images:**
 
 ```bash
-docker compose up -d
+sudo docker compose up -d
 ```
 
 **Verify versions:**
 
 ```bash
-docker compose images
+sudo docker compose images
 ```
 
 > If something breaks, roll back by pinning the previous **image tag** in your compose file (avoid `latest` for critical services).
@@ -6290,7 +5826,7 @@ docker compose images
 2. Re-deploy:
 
 ```bash
-docker compose up -d
+sudo docker compose up -d
 ```
 
 > Keep a `CHANGELOG.md` or commit messages in Git so you know which versions worked.
@@ -6322,7 +5858,7 @@ docker inspect --format='{{json .State.Health}}' sonarr | jq .
 **Stop the stack, remove old containers (keeps data):**
 
 ```bash
-docker compose down
+sudo docker compose down
 ```
 
 **Remove dangling images (post-update cleanup):**
@@ -6342,20 +5878,20 @@ docker system prune -f
 #### 🧰 Fast Troubleshooting Cheats
 
 - **Port conflict?** `` sudo netstat -tulpn | grep :8989 # or `ss -tulpn` `` Change host port in `.env`, redeploy.
-- **Permissions error?** Re-check PUID/PGID, DSM ACLs, and ownership: `sudo chown -R 1026:100 /volume1/docker`
+- **Permissions error?** Re-check PUID/PGID, DSM ACLs, and ownership: `sudo chown -R 1027:65536 /volume1/docker`
 - **Wrong paths between apps?** Ensure **identical container paths** (e.g., all apps use `/downloads`).
-- **Container crash-loop?** `docker compose logs -f <service> docker inspect <service> --format '{{.State.ExitCode}}'` Fix env/volumes/ports, then `up -d --force-recreate`.
+- **Container crash-loop?** `sudo docker compose logs -f <service> docker inspect <service> --format '{{.State.ExitCode}}'` Fix env/volumes/ports, then `up -d --force-recreate`.
 
 ---
 
 #### 🧭 Zero-Downtime-ish Update (service-by-service)
 
-For services with users (e.g., Overseerr, Sonarr, Radarr):
+For services with users (e.g., Seerr, Sonarr, Radarr):
 
 ```bash
-docker compose pull sonarr
-docker compose up -d sonarr
-docker compose ps
+sudo docker compose pull sonarr
+sudo docker compose up -d sonarr
+sudo docker compose ps
 ```
 
 Update one at a time → less disruption.
@@ -6364,13 +5900,13 @@ Update one at a time → less disruption.
 
 #### ✅ Command Map
 
-- **Logs (all / one):** `docker compose logs -f` / `docker compose logs -f <svc>`
-- **Status:** `docker compose ps`
+- **Logs (all / one):** `sudo docker compose logs -f` / `sudo docker compose logs -f <svc>`
+- **Status:** `sudo docker compose ps`
 - **Restart:** `docker compose restart [<svc>]`
 - **Stop/Start:** `docker compose stop|start`
-- **Down/Up:** `docker compose down` → `docker compose up -d`
-- **Update:** `docker compose pull` → `docker compose up -d`
-- **Recreate:** `docker compose up -d --force-recreate <svc>`
+- **Down/Up:** `sudo docker compose down` → `sudo docker compose up -d`
+- **Update:** `sudo docker compose pull` → `sudo docker compose up -d`
+- **Recreate:** `sudo docker compose up -d --force-recreate <svc>`
 
 Master these and your stack will feel bulletproof.
 
@@ -6423,7 +5959,7 @@ Map to a RAM-backed or non-backed folder:
 **Persistent (must keep):**
 
 - App configs (`/config`)
-- Databases (Sonarr/Radarr histories, Overseerr DB)
+- Databases (Sonarr/Radarr histories, Seerr DB)
 - Plex metadata you care about (can be huge)
 - Reverse proxy certs (NPM `/etc/letsencrypt`)
 
@@ -6440,7 +5976,7 @@ Keep all app brains in one place for sanity and backups:
   ├── sonarr/
   ├── radarr/
   ├── qbittorrent/
-  ├── overseerr/
+  ├── seerr/
   ├── plex/
   └── npm/
 ```
@@ -6465,10 +6001,10 @@ Compose pattern:
 Media and downloads don’t belong in `/docker`. Put them in dedicated shares:
 
 ```
-/volume1/media/
+/volume1/data/media/
   ├── movies/
   └── tv/
-/volume1/downloads/
+/volume1/data/downloads/
   ├── torrents/
   └── usenet/
 ```
@@ -6551,7 +6087,7 @@ Backups are boring when your layout is clean.
 **Tiny pre-update ritual (pays off):**
 
 1. Snapshot `/docker/config` (or kick Hyper Backup)
-2. `docker compose pull && docker compose up -d`
+2. `sudo docker compose pull && sudo docker compose up -d`
 3. Verify
 4. Prune old images
 
@@ -6559,7 +6095,7 @@ Backups are boring when your layout is clean.
 
 1. Install Docker/Container Manager
 2. Restore `/docker/compose` + `/docker/config` (+ `/docker/data` if needed)
-3. `cd /docker/compose/<stack> && docker compose up -d`
+3. `cd /docker/compose/<stack> && sudo docker compose up -d`
 4. Verify services and paths
 
 Result: a disaster becomes a 15–30 minute inconvenience.
@@ -6585,7 +6121,7 @@ If this data disappears, you’re rebuilding configs, re-adding libraries, or lo
 - Sonarr/Radarr settings
 - Indexers, quality profiles
 - API keys, credentials
-- Overseerr users & permissions
+- Seerr users & permissions
 - qBittorrent preferences
 - Plex server settings
 
@@ -6699,7 +6235,7 @@ Two perspectives:
 **Good news:** Media lives **outside `/docker`**, in:
 
 ```
-/volume1/media/
+/volume1/data/media/
 ```
 
 So you can decide backup strategy separately.
@@ -6767,7 +6303,7 @@ Example:
     ├── radarr/
     ├── qbittorrent/
     ├── plex/
-    ├── overseerr/
+    ├── seerr/
     └── npm/
 ```
 
@@ -6781,7 +6317,7 @@ Example:
 
 ---
 
-#### ✅ How to map configs in docker-compose
+#### ✅ How to map configs in docker compose
 
 Every good container image documents where it stores config—often `/config`, `/appdata`, or `/etc/app`.
 
@@ -6929,13 +6465,13 @@ Why?
 **Example best practice structure:**
 
 ```
-/volume1/media/
+/volume1/data/media/
     ├── movies/
     ├── tv/
     ├── music/
     └── books/
 
-/volume1/downloads/
+/volume1/data/downloads/
     ├── torrents/
     ├── usenet/
     ├── complete/
@@ -6956,7 +6492,7 @@ These are **DSM Shared Folders**, not subfolders inside `/docker`.
 
 #### ✅ Map these folders into your containers
 
-In docker-compose:
+In docker compose:
 
 ```
 volumes:
@@ -7031,8 +6567,8 @@ Many download clients support this:
 Example qBittorrent:
 
 ```
-Temp:   /volume1/downloads/incomplete
-Final:  /volume1/downloads/complete
+Temp:   /volume1/data/downloads/incomplete
+Final:  /volume1/data/downloads/complete
 ```
 
 Map both into the container if needed.
@@ -7062,8 +6598,8 @@ If media can be re-downloaded, skip backup and just protect structure.
 
 **Media/Data best practices:**
 
-✔ Store media in `/volume1/media`, not `/docker`  
-✔ Store downloads in `/volume1/downloads`  
+✔ Store media in `/volume1/data/media`, not `/docker`  
+✔ Store downloads in `/volume1/data/downloads`  
 ✔ Use clear folder structure (movies, tv, complete, incomplete)  
 ✔ Map consistently across containers  
 ✔ Use read-only mounts where possible  
@@ -7099,7 +6635,7 @@ Let’s store (and tame) logs the right way.
 By default, Docker stores container logs in:
 
 ```
-/var/lib/docker/containers/<container-id>/<container-id>-json.log
+/volume1/@docker/containers/<container-id>/<container-id>-json.log
 ```
 
 **Pros:**
@@ -7166,7 +6702,7 @@ volumes:
 
 Many apps have built-in log rotation:
 
-- Sonarr/Radarr/Readarr → rotate daily, keep 30 days
+- Sonarr/Radarr → rotate daily, keep 30 days
 - Nginx Proxy Manager → configurable retention
 - Plex → logs are rotated automatically
 
@@ -7330,7 +6866,7 @@ Your entire environment is portable as long as you have:
 1. Install Docker on new machine
 2. Copy `/docker/config` and `/docker/compose` to new box
 3. Adjust paths if needed in `.env`
-4. `docker compose up -d`
+4. `sudo docker compose up -d`
 5. Done. Everything just works.
 
 This works from:
@@ -7376,7 +6912,7 @@ This works from:
 
 **After big changes:**
 
-- Manual snapshot or Hyper Backup job before `docker compose pull`
+- Manual snapshot or Hyper Backup job before `sudo docker compose pull`
 
 ---
 
@@ -7388,7 +6924,7 @@ At least once:
 
 1. Spin up a VM, spare NAS, or test folder.
 2. Restore `/docker/config` and `/docker/compose`.
-3. Run `docker compose up -d`.
+3. Run `sudo docker compose up -d`.
 4. Confirm apps start with correct settings.
 
 **If it works:**  
@@ -7409,7 +6945,7 @@ You rebuild in minutes:
 2. Restore `/docker/compose` and `/docker/config`
 3. Adjust `.env` if volume paths changed
 4. `cd /docker/compose/<stack>`
-5. `docker compose up -d`
+5. `sudo docker compose up -d`
 
 Your whole stack comes back to life—**same containers, same settings, same data.**
 
@@ -7455,7 +6991,7 @@ Because rebuilding your entire environment is **as easy as:**
 
 ```
 git clone <repo>
-docker compose up -d
+sudo docker compose up -d
 ```
 
 That’s DevOps-level power… on your home server.
@@ -7503,7 +7039,7 @@ These workloads are **read-heavy, small-file, frequently accessed**—exactly wh
 - `/docker/data/**` (DBs, metadata, state)
 - SQLite/SQLite3 databases from \*arr apps
 - Plex/Emby Jellyfin metadata libraries
-- Overseerr / Tautulli databases
+- Seerr / Tautulli databases
 - Nginx Proxy Manager config & SSL certs
 
 ✅ Massive speed boost  
@@ -7533,7 +7069,7 @@ Frequent container rebuilds? SSD cache speeds up layer retrieval.
 
 These will trash your SSD or make caching pointless.
 
-##### ❌ /volume1/downloads (torrents, usenet)
+##### ❌ /volume1/data/downloads (torrents, usenet)
 
 - Continuous writes
 - Large temporary files
@@ -7673,7 +7209,7 @@ So if **Plex transcoding** or **qBittorrent unpacking** goes wild… your other 
 
 You can limit how much CPU a container can use.
 
-In docker-compose:
+In docker compose:
 
 ```yaml
 deploy:
@@ -7912,7 +7448,7 @@ Bottom line: default network becomes the junk drawer of Docker.
 
 #### ✅ The Solution: Create a Dedicated Network per Stack
 
-In docker-compose:
+In docker compose:
 
 ```yaml
 networks:
@@ -7961,7 +7497,7 @@ This becomes huge when you’re configuring:
 
 - Sonarr → qBittorrent
 - Radarr → SABnzbd
-- Overseerr → Plex
+- Seerr → Plex
 - Proxy → Services
 
 **Stop using `http://192.168.1.50:8989`  
@@ -8132,8 +7668,8 @@ logging:
 **Why it matters**
 
 - Caps each container’s log to ~30MB total
-- Prevents `/var/lib/docker` from ballooning
-- Makes `docker compose logs` responsive again
+- Prevents `/volume1/@docker` from ballooning
+- Makes `sudo docker compose logs` responsive again
 
 > Pro tip: Create a reusable YAML anchor and reference it across services to avoid repetition.
 
@@ -8198,7 +7734,7 @@ docker system df
 
 ```
 # Restart a container to truncate its active log file
-docker compose restart <service>
+sudo docker compose restart <service>
 ```
 
 **Deeper clean (images, stopped containers, networks, build cache)**
@@ -8290,7 +7826,7 @@ docker container prune -f
 After updating with:
 
 ```bash
-docker compose pull && docker compose up -d
+sudo docker compose pull && docker compose up -d
 ```
 
 You can safely delete old image versions:
@@ -8434,7 +7970,7 @@ Let’s break down exactly why this is dangerous, and the safe alternatives you 
 
 #### ❌ Why Direct Exposure Is a Disaster Waiting to Happen
 
-When you forward `32400 → Plex`, or `8989 → Sonarr`, or `5055 → Overseerr`, you are:
+When you forward `32400 → Plex`, or `8989 → Sonarr`, or `5055 → Seerr`, you are:
 
 - Putting an app directly on the public internet
 - Skipping authentication layers
@@ -8497,7 +8033,7 @@ This is the gold standard.
 
 #### ✅ Option 2: Use a Reverse Proxy (for public-facing apps)
 
-If you **must** make an app publicly available (e.g., Overseerr for friends, Plex remote, dashboards), always hide it behind a **reverse proxy** like:
+If you **must** make an app publicly available (e.g., Seerr for friends, Plex remote, dashboards), always hide it behind a **reverse proxy** like:
 
 - DSM Reverse Proxy (built-in, easy)
 - Nginx Proxy Manager (Docker UI, popular)
@@ -8601,7 +8137,7 @@ Everything else in this section builds on this foundation.
 ### Use VPN or Reverse Proxy Instead of Port Forwarding
 
 Port forwarding directly to containers is the **fastest way to get hacked.**  
-So if we’re not opening ports straight to Sonarr, Radarr, qBittorrent, Overseerr, or Plex… how do we access them securely?
+So if we’re not opening ports straight to Sonarr, Radarr, qBittorrent, Seerr, or Plex… how do we access them securely?
 
 Answer: **Use a VPN or a Reverse Proxy.**
 
@@ -8667,7 +8203,7 @@ You can access **all your apps, without exposing a single port to the public int
 Sometimes you *want* to securely serve a web app to the internet:
 
 - Plex (for friends)
-- Overseerr or Jellyseerr (media requests)
+- Seerr or Jellyseerr (media requests)
 - Nginx Proxy Manager dashboard (with auth)
 - Portainer (if secured)
 - A self-hosted web app or dashboard
@@ -8736,7 +8272,7 @@ Cons:
 ##### ✅ Traefik (Advanced / Power Users)
 
 - Declarative (rules in labels, auto config)
-- Perfect for docker-compose integration
+- Perfect for docker compose integration
 - Can auto-detect containers
 - Wildcard SSL, Let’s Encrypt DNS challenge
 - Middleware (auth, rate limiting, headers)
@@ -8769,7 +8305,7 @@ Perfect for:
 ✅ Public apps without exposing your home IP  
 ✅ ISP port blocking / CGNAT  
 ✅ Free SSL (Wildcard too!)  
-✅ Friend access to Overseerr/Plex interfaces  
+✅ Friend access to Seerr/Plex interfaces  
 ✅ Secure dashboards
 
 ---
@@ -8796,7 +8332,7 @@ Example setup:
 
 - Everything LAN-only by default
 - Personal access via **WireGuard/Tailscale**
-- Public-facing apps (Overseerr, tiny dashboard) behind **Nginx Proxy Manager or Cloudflare Tunnel**
+- Public-facing apps (Seerr, tiny dashboard) behind **Nginx Proxy Manager or Cloudflare Tunnel**
 - Sensitive apps (Portainer, qBittorrent, Sonarr) VPN-only
 
 **That’s professional-level security.**
@@ -8887,7 +8423,7 @@ Deny all others
 
 Even though containers run in their own networks, published ports still go through DSM’s network stack. Therefore:
 
-- If you publish a container port (`ports:` in docker-compose), the DSM firewall **can** block or allow it.
+- If you publish a container port (`ports:` in docker compose), the DSM firewall **can** block or allow it.
 - Keep that “Deny All” rule in place to block outside traffic.
 - Your apps will still work inside the LAN or via VPN/reverse proxy.
 
@@ -9092,7 +8628,7 @@ Only you (or Docker running as your user) can read it.
 - Use **unique passwords** per service—never reuse.
 - Rotate API keys periodically.
 - Disable unused keys/tokens.
-- Use **OAuth or SSO** where supported (Overseerr, Nginx Proxy Manager, etc.).
+- Use **OAuth or SSO** where supported (Seerr, Nginx Proxy Manager, etc.).
 - Avoid copying secrets via clipboard or plaintext chats.
 
 ---
@@ -9149,8 +8685,8 @@ Most high-quality Docker images (especially from **LinuxServer.io**) support env
 
 ```
 environment:
-  - PUID=1026
-  - PGID=100
+  - PUID=1027
+  - PGID=65536
 ```
 
 This tells the container:
@@ -9170,7 +8706,7 @@ This tells the container:
 If the image doesn’t support PUID/PGID, you can enforce user at runtime:
 
 ```
-user: "1026:100"
+user: "1027:65536"
 ```
 
 Same effect as PUID/PGID—forces container to run as your DSM user.
@@ -9354,8 +8890,8 @@ Even if you update DSM and Docker, outdated containers can still be vulnerable.
 **Safe Update Workflow:**
 
 ```bash
-docker compose pull
-docker compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 This pulls the latest **tagged** image and recreates the container using your existing config and volumes.
@@ -9476,7 +9012,7 @@ In Docker/containers:
 **Do this regularly:**  
 ✅ Keep DSM updated (especially security patches)  
 ✅ Update Docker engine (Container Manager)  
-✅ Pull new container images with `docker compose pull`  
+✅ Pull new container images with `sudo docker compose pull`  
 ✅ Pin version tags for predictability  
 ✅ Snapshot or back up before major changes  
 ✅ Test critical updates in staging or VM  
@@ -9567,7 +9103,7 @@ Some apps store user-specific data outside of `/config`.
 Examples:
 
 - Plex metadata database (watch history, posters, user prefs)
-- Overseerr / Tautulli databases
+- Seerr / Tautulli databases
 - Calibre library data
 - Custom app data in `/volume1/docker/data/<app>/`
 - MariaDB/Postgres/MySQL databases
@@ -9584,7 +9120,7 @@ Examples:
 #### ✅ 4. Media Libraries (Optional, but strategic)
 
 ```
-/volume1/media/
+/volume1/data/media/
 ```
 
 Movies, TV shows, music, books, photos, etc.
@@ -9854,11 +9390,11 @@ This gives you:
 ### How to Restore a Docker Stack from Backup
 
 A Docker stack is only as safe as your ability to **rebuild it from scratch**. The good news?  
-If you set things up the *right* way using docker-compose, restoring is incredibly easy.
+If you set things up the *right* way using docker compose, restoring is incredibly easy.
 
 Here’s the golden rule:
 
-> **If you can rebuild your stack with one command (`docker-compose up -d`), your setup is bulletproof.**
+> **If you can rebuild your stack with `sudo docker compose up -d`, your setup is recoverable.** It is not bulletproof. A pinned tag and a copy of `/volume1/docker/config` are what make the rebuild real.
 
 Let’s walk through the exact steps to restore a stack from backup.
 
@@ -9869,11 +9405,10 @@ Let’s walk through the exact steps to restore a stack from backup.
 Make sure your backup includes the following directories:
 
 ```
-/docker/
-   ├── compose/       ← docker-compose.yml files
-   ├── config/        ← app configs (e.g., Sonarr, Radarr settings)
-   ├── data/          ← media, databases, downloaded files
-   ├── .env           ← environment variables (passwords, ports, paths)
+/volume1/docker/compose/     ← docker-compose.yml and .env
+/volume1/docker/config/      ← app config (Sonarr, Radarr, Plex)
+/volume1/data/media/         ← library
+/volume1/data/downloads/     ← downloads, same share as the library
 ```
 
 Simply copy these back to the NAS in the same locations.
@@ -9892,20 +9427,15 @@ This gives you the Docker Engine needed for compose.
 
 ---
 
-#### ✅ Step 3: (Optional) Reinstall docker-compose
+#### ✅ Step 3: Confirm compose
 
-Synology doesn’t always bundle docker-compose by default. If it’s missing, run this over SSH:
-
-```bash
-sudo curl -L https://github.com/docker/compose/releases/download/v2.24.1/docker-compose-`uname -s`-`uname -m` -o /usr/local/bin/docker-compose
-sudo chmod +x /usr/local/bin/docker-compose
-```
-
-Test it:
+Container Manager on DSM 7.2 already provides it. From SSH:
 
 ```bash
-docker-compose --version
+sudo docker compose version
 ```
+
+You do not install a second copy under `/usr/local/bin`.
 
 ---
 
@@ -9924,7 +9454,7 @@ cd /volume1/docker/compose/media-stack
 This ensures you have the latest versions of each image:
 
 ```bash
-docker-compose pull
+sudo docker compose pull
 ```
 
 ---
@@ -9932,7 +9462,7 @@ docker-compose pull
 #### ✅ Step 6: Rebuild the Stack (Main Event!)
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 That’s it. Docker will:
@@ -9967,7 +9497,7 @@ Check each container in your browser:
 - Plex → http://NAS-IP:32400/web
 - Sonarr → http://NAS-IP:8989
 - Radarr → http://NAS-IP:7878
-- Overseerr → http://NAS-IP:5055
+- Seerr → http://NAS-IP:5055
 - Etc.
 
 If configs were backed up correctly, everything should be exactly as before.
@@ -9988,7 +9518,7 @@ You can migrate your entire stack with **copy/paste + one command**.
 
 ---
 
-#### ✅ This Is Why docker-compose Matters
+#### ✅ This Is Why docker compose Matters
 
 If you had set everything up manually in the Synology GUI:
 
@@ -9999,7 +9529,7 @@ If you had set everything up manually in the Synology GUI:
 
 **That’s hours of work—per container.**
 
-With docker-compose?  
+With docker compose?  
 You’re done in minutes. Automated. Repeatable. Clean.
 
 ---
@@ -10013,7 +9543,7 @@ Best practice:
 - Spin up a spare machine (old PC or VM)
 - Install Docker
 - Copy your compose + env + config + data
-- Run `docker-compose up -d`
+- Run `sudo docker compose up -d`
 - Verify everything works
 
 If it does, you’ve achieved **bulletproof self-hosting**.
@@ -10060,9 +9590,9 @@ Use any of the following:
 
 **Steps:**
 
-1. Install Docker (and docker-compose if needed)
+1. Install Docker (and docker compose if needed)
 2. Copy your `docker/`, `compose/`, `.env`, and `config/` folders from backup
-3. Run: `docker-compose up -d`
+3. Run: `sudo docker compose up -d`
 4. Visit each service in a browser
 5. Confirm all settings, media libraries, and integrations work exactly as before
 
@@ -10098,7 +9628,7 @@ If you don’t have another device, test locally in a safe way:
 Run this command:
 
 ```bash
-docker-compose config
+sudo docker compose config
 ```
 
 This will:
@@ -10169,7 +9699,7 @@ and yours won’t.**
 When pulling Docker images, many people do this:
 
 ```
-image: linuxserver/sonarr:latest
+image: lscr.io/linuxserver/sonarr:latest
 ```
 
 It feels convenient.  
@@ -10210,7 +9740,7 @@ Imagine Plex stops working after an update.
 With version tags:
 
 ```
-image: linuxserver/plex:1.32.5
+image: lscr.io/linuxserver/plex:1.32.5
 ```
 
 You can roll back by changing one line.
@@ -10276,7 +9806,7 @@ As long as **you control the version**, you control your stack.
 
 #### 🧠 Pro Tip: How to Find the Right Tag
 
-Go to Docker Hub → Find the container → Tags  
+For a LinuxServer image, check tags on `lscr.io` (that registry, not Docker Hub). For anything else, open the registry you actually pull from → Tags  
 Look for:  
 ✅ Version numbers  
 ✅ “Stable” or “LTS” tags  
@@ -10292,7 +9822,7 @@ Look for:
 **Docker Rule #1:  
 If you care about uptime, NEVER use `lates`**t
 
-### Manual Update Method (docker-compose pull + up)
+### Manual Update Method (docker compose pull + up)
 
 If you care about **stability, control, and stress-free rollbacks**, this is the **#1 safest and most professional** way to update Docker containers on Synology.
 
@@ -10304,7 +9834,7 @@ This method is clean, predictable, and easy.
 
 #### 🔥 Why This Method Is the Best
 
-Using `docker-compose pull + up` gives you:
+Using `sudo docker compose pull + up` gives you:
 
 ✅ Full control  
 ✅ Safe updates  
@@ -10344,7 +9874,7 @@ Version tags = control + easy rollback
 ##### ✅ Step 1 (Optional, but clean): Stop your stack
 
 ```bash
-docker-compose down
+sudo docker compose down
 ```
 
 Stops containers **without touching data or volumes.**  
@@ -10355,7 +9885,7 @@ Keeps things tidy before rebuilding.
 ##### ✅ Step 2: Pull the new image(s)
 
 ```bash
-docker-compose pull
+sudo docker compose pull
 ```
 
 Docker downloads the new container versions based on the tags you specified.
@@ -10369,7 +9899,7 @@ Docker downloads the new container versions based on the tags you specified.
 ##### ✅ Step 3: Recreate and start containers
 
 ```bash
-docker-compose up -d
+sudo docker compose up -d
 ```
 
 This:
@@ -10395,7 +9925,7 @@ Then visit each service:
 
 - ✅ Plex loads your library?
 - ✅ Sonarr/Radarr settings intact?
-- ✅ Overseerr still connects?
+- ✅ Seerr still connects?
 - ✅ Indexers & automations working?
 
 If all good → ✅ update successful!
@@ -10407,8 +9937,8 @@ If all good → ✅ update successful!
 Instead of updating the entire stack, you can update just one service:
 
 ```bash
-docker-compose pull sonarr
-docker-compose up -d sonarr
+sudo docker compose pull sonarr
+sudo docker compose up -d sonarr
 ```
 
 **Benefits:**
@@ -10430,8 +9960,8 @@ Something broke? No panic.
 2. Run:
 
 ```bash
-docker-compose pull
-docker-compose up -d
+sudo docker compose pull
+sudo docker compose up -d
 ```
 
 🎉 Boom. You’re back to the last stable release.
@@ -10444,7 +9974,7 @@ Try doing THAT when you used `latest`…
 
 | Update Method | Stability | Control | Rollback |
 | --- | --- | --- | --- |
-| **docker-compose (manual)** | ✅ Best | ✅ Full | ✅ Instant |
+| **docker compose (manual)** | ✅ Best | ✅ Full | ✅ Instant |
 | Docker GUI “Update” | ⚠️ Medium | ❌ Low | ❌ None |
 | Watchtower | ⚠️ Medium | ❌ Low | ❌ Hard |
 | `latest` tag | ❌ Worst | ❌ None | ❌ Impossible |
@@ -10454,7 +9984,7 @@ Try doing THAT when you used `latest`…
 #### ✅ When to Use Manual Updates
 
 Use this method for:  
-✅ Plex / Sonarr / Radarr / Overseerr / Databases  
+✅ Plex / Sonarr / Radarr / Seerr / Databases  
 ✅ Production or mission-critical apps  
 ✅ After long periods between updates  
 ✅ Before major feature releases  
@@ -10467,7 +9997,7 @@ Use this method for:
 **This one command is your best friend:**
 
 ```bash
-docker-compose pull && docker-compose up -d
+sudo docker compose pull && docker compose up -d
 ```
 
 ✔ Safe  
@@ -10479,7 +10009,7 @@ docker-compose pull && docker-compose up -d
 
 ### Using Watchtower (Pros and Cons)
 
-Watchtower is a Docker container that **automatically updates your other containers** when new versions are available.
+Watchtower is a Docker container that **automatically updates your other containers** when new versions are available. The image to use is `nickfedor/watchtower`. `containrrr/watchtower` is archived. Don't deploy that one.
 
 Sounds perfect… right?
 
@@ -10545,8 +10075,8 @@ Watchtower + `latest` = 💣
 High-risk apps like:
 
 - Plex / Jellyfin / Emby
-- Sonarr / Radarr / Lidarr / Readarr
-- Overseerr
+- Sonarr / Radarr / Lidarr
+- Seerr
 - Prowlarr / Indexers
 - Databases (MariaDB, Postgres, etc.)
 
@@ -10597,7 +10127,7 @@ Use Watchtower on:
 Never use Watchtower on:
 
 - ❌ Plex / Jellyfin / Emby
-- ❌ Sonarr / Radarr / Overseerr / Prowlarr
+- ❌ Sonarr / Radarr / Seerr / Prowlarr
 - ❌ Databases (MariaDB, Postgres, Redis)
 - ❌ Anything with custom configs
 - ❌ Anything exposed to the internet
@@ -10677,7 +10207,7 @@ Let’s make sure you’re ready.
 
 If your `docker-compose.yml` has:
 
-❌ `image: linuxserver/sonarr:latest`  
+❌ `image: lscr.io/linuxserver/sonarr:latest`  
 ❌ `image: plexinc/pms-docker:latest`
 
 Then rolling back is nearly impossible—you don’t know what version you were running before.
@@ -10715,7 +10245,7 @@ image: lscr.io/linuxserver/sonarr:4.0.0.646
 ##### ✅ Step 2: Pull the old image
 
 ```bash
-docker-compose pull sonarr
+sudo docker compose pull sonarr
 ```
 
 (This fetches the older version if it’s not already cached.)
@@ -10725,7 +10255,7 @@ docker-compose pull sonarr
 ##### ✅ Step 3: Recreate the container
 
 ```bash
-docker-compose up -d sonarr
+sudo docker compose up -d sonarr
 ```
 
 🎉 **Done. You’re back to a working version.**
@@ -10779,7 +10309,7 @@ Want bulletproof reliability? Create a mini staging environment:
 Be extra careful with apps like:
 
 - Plex
-- Sonarr / Radarr / Overseerr / Prowlarr
+- Sonarr / Radarr / Seerr / Prowlarr
 - MariaDB / Postgres / MySQL
 - Home Assistant
 - Nextcloud
@@ -10801,7 +10331,7 @@ If you update:
 To make rollback painless:  
 ✅ Use version tags (never `latest`)  
 ✅ Keep previous image versions (Docker does this automatically)  
-✅ Use docker-compose (not GUI)  
+✅ Use docker compose (not GUI)  
 ✅ Document your working versions  
 ✅ Back up configs and data before major updates  
 ✅ Test updates when possible (staging environment)
@@ -10832,7 +10362,7 @@ That’s where the concept of **staging vs production** comes in. It sounds “e
 
 Think of them as two environments with different purposes:
 
-- **Production** = Your real, live stack. Plex, Sonarr, Radarr, Overseerr… everything your household uses daily. It must stay stable.
+- **Production** = Your real, live stack. Plex, Sonarr, Radarr, Seerr… everything your household uses daily. It must stay stable.
 - **Staging** = A safe testing area. You experiment with new containers, updates, configurations, and integrations—without risking downtime.
 
 ---
@@ -10845,7 +10375,7 @@ Using staging may feel like extra work, but it actually **saves you time and hea
 
 - Test updates safely before you risk breaking everything
 - Try new apps or features without messing with your main system
-- Validate docker-compose changes, ports, volumes, and networks
+- Validate docker compose changes, ports, volumes, and networks
 - Debug issues in isolation
 - Learn through experimentation without fear
 
@@ -10877,8 +10407,8 @@ This gives total isolation—perfect for testing major changes.
 
 You can have:
 
-- `docker-compose.prod.yml`
-- `docker-compose.staging.yml`
+- `sudo docker compose.prod.yml`
+- `sudo docker compose.staging.yml`
 
 And choose which one to run. This approach is more advanced but extremely clean.
 
@@ -10923,7 +10453,7 @@ Most people treat their home server like a toy:
 
 And then Plex dies during movie night.  
 Or Sonarr loses the database.  
-Or Overseerr stops talking to Plex.  
+Or Seerr stops talking to Plex.  
 Or Radarr refuses to start.
 
 **Your home server might be personal—but it’s still a production environment.**
@@ -10991,22 +10521,22 @@ id <your-username>
 Example output:
 
 ```
-uid=1026(andrew) gid=100(users) groups=100(users), 101(docker)
+uid=1027(yourusername) gid=65536(yourgroup) groups=65536(yourgroup),101(administrators)
 ```
 
-- **PUID = 1026**
-- **PGID = 100**
+- **PUID = 1027**
+- **PGID = 65536**
 
-These are the values your containers should run as.
+Those numbers are from `id` on this DS218+. Run `id <username>` on yours and use what it prints. The group name next to `65536` is whatever DSM shows. Don't assume it is `users`.
 
 ---
 
-#### ✅ Step 2: Set PUID and PGID in docker-compose
+#### ✅ Step 2: Set PUID and PGID in docker compose
 
 ```
 environment:
-  - PUID=1026
-  - PGID=100
+  - PUID=1027
+  - PGID=65536
 ```
 
 This tells the container:  
@@ -11021,11 +10551,13 @@ This is the part most people skip.
 You must **give ownership** of the relevant folders to the SAME user as your PUID/PGID.
 
 ```bash
-sudo chown -R <username>:users /volume1/docker/config
-sudo chown -R <username>:users /volume1/media
+sudo chown -R 1027:65536 /volume1/docker
+sudo chown -R 1027:65536 /volume1/data
 ```
 
-Now the container user and the folder owner MATCH—no more permission errors.
+Those two shares, and nothing above them. `chown -R` changes ownership of every file underneath, so read the path twice before you run it. It does not edit the DSM ACL. Run `id <username>` and substitute your own numbers. These are the IDs on this NAS.
+
+Now the container user and the folder owner match.
 
 ---
 
@@ -11091,7 +10623,7 @@ This brings all docker-related files back under your control.
 
 #### ✅ Quick Checklist (Fix 95% of cases)
 
-- Set PUID/PGID in docker-compose
+- Set PUID/PGID in docker compose
 - Confirm `id <username>` matches those values
 - Ensure user owns the folders (`chown`)
 - Set proper permissions (`chmod 755` or `775`)
@@ -11241,7 +10773,7 @@ Example:
 | Sonarr | 8989 |
 | Radarr | 7878 |
 | Prowlarr | 9696 |
-| Overseerr | 5055 |
+| Seerr | 5055 |
 | qBittorrent | 8080 |
 
 This one tiny habit prevents 90% of port headaches.
@@ -11325,12 +10857,12 @@ Look for:
 
 ---
 
-#### ✅ Step 3: Check docker-compose logs (for multi-container stacks)
+#### ✅ Step 3: Check docker compose logs (for multi-container stacks)
 
 If the container is part of a stack:
 
 ```bash
-docker-compose logs -f --tail=200
+docker compose logs -f --tail=200
 ```
 
 This shows recent logs for **all** services in the stack.
@@ -11397,9 +10929,9 @@ Look for:
 Sometimes the container has stale layers or broken caches. Rebuilding solves it.
 
 ```bash
-docker-compose down
-docker-compose pull
-docker-compose up -d
+docker compose down
+docker compose pull
+docker compose up -d
 ```
 
 This ensures:
@@ -11448,8 +10980,8 @@ If it’s a new update and nothing works:
 - Rebuild the stack:
 
 ```bash
-docker-compose pull
-docker-compose up -d
+docker compose pull
+docker compose up -d
 ```
 
 **Your ability to roll back is your safety net.** (This is why version tags matter!)
@@ -11604,7 +11136,7 @@ Make sure your important containers are running first—Docker won’t delete an
 Docker stores internal data here:
 
 ```
-/var/lib/docker
+/volume1/@docker
 ```
 
 This includes image layers, overlay file systems, and container metadata.  
@@ -11641,7 +11173,7 @@ du -sh /volume1/*
 Docker keeps container logs in:
 
 ```
-/var/lib/docker/containers/<container-id>/*.log
+/volume1/@docker/containers/<container-id>/*.log
 ```
 
 Some logs grow to **gigabytes** if not rotated.
@@ -11670,7 +11202,7 @@ Best practices:
 - Delete unused stacks
 - Map volumes to clear host paths (not anonymous Docker volumes)
 - Keep media/download folders separate from config folders
-- Avoid storing large data inside `/var/lib/docker`—map it externally
+- Avoid storing large data inside `/volume1/@docker`—map it externally
 
 ---
 
@@ -11745,12 +11277,12 @@ Use this when:
 
 ---
 
-#### ✅ 2. docker-compose Logs (For Multi-Container Stacks)
+#### ✅ 2. docker compose Logs (For Multi-Container Stacks)
 
-If you’re using `docker-compose`:
+If you’re using `docker compose`:
 
 ```bash
-docker-compose logs -f --tail=200
+docker compose logs -f --tail=200
 ```
 
 Why this is powerful:
@@ -11892,7 +11424,7 @@ Sometimes you need to look in multiple places:
 
 | Problem | Check These Logs |
 | --- | --- |
-| Container won’t start | `docker logs`, `docker-compose logs`, `docker inspect` |
+| Container won’t start | `docker logs`, `sudo docker compose logs`, `docker inspect` |
 | Permission denied | App logs + DSM Log Center |
 | Port conflict | Docker logs + netstat/ss command |
 | Reverse proxy issues | App logs + DSM reverse proxy settings |
@@ -11950,7 +11482,7 @@ docker logs -f <container>
 For a whole stack:
 
 ```bash
-docker-compose logs -f --tail=200
+docker compose logs -f --tail=200
 ```
 
 Look for:
@@ -11970,7 +11502,7 @@ Look for:
 Merge and sanity-check:
 
 ```bash
-docker-compose config
+docker compose config
 ```
 
 This command expands your `docker-compose.yml` with `.env`, validates YAML, and reveals missing env vars or bad indentation—**before** you restart anything.
@@ -12027,18 +11559,18 @@ Checklist:
 
 #### 7) Fix permissions methodically (PUID/PGID)
 
-- Get IDs: `id <your-username>`
-- Set env in compose: `environment: - PUID=1026 - PGID=100`
-- Re-own target dirs: `sudo chown -R <your-username>:users /volume1/docker/config/<app> sudo chmod -R 755 /volume1/docker/config/<app>`
+- Get IDs: `id <username>`. On this DS218+ that is PUID `1027` and PGID `65536`. Yours will differ.
+- Set env in compose: `PUID=1027` and `PGID=65536`, using your own numbers.
+- Re-own the two shares, not the whole volume: `sudo chown -R 1027:65536 /volume1/docker` and `sudo chown -R 1027:65536 /volume1/data`. `chown -R` rewrites every file under that path. Do not point it at `/volume1`.
 
 ---
 
 #### 8) Recreate cleanly (eliminate stale state)
 
 ```bash
-docker-compose down
-docker-compose pull
-docker-compose up -d
+docker compose down
+docker compose pull
+docker compose up -d
 ```
 
 This flushes stale containers, pulls the specified image version, and rebuilds with the correct env/volumes.
@@ -12061,7 +11593,7 @@ docker run --rm -p 8080:80 nginx
 #### 10) Roll back fast if it broke after an update
 
 - Switch image tag back to your last known good version.
-- Recreate: `docker-compose pull && docker-compose up -d`
+- Recreate: `sudo docker compose pull && sudo docker compose up -d`
 
 If rolling back fixes it, compare release notes or diff configs to find the breaking change.
 
@@ -12183,7 +11715,7 @@ You split your stack into separate files by category, for example:
 You can load multiple compose files at once:
 
 ```bash
-docker-compose -f docker-compose.yml -f production.yml up -d
+docker compose -f docker-compose.yml -f production.yml up -d
 ```
 
 This allows:
@@ -12206,16 +11738,16 @@ Even if you split files, you can create a simple **bash script or Makefile** to 
 Example:
 
 ```bash
-docker-compose -f media-stack.yml pull && docker-compose -f media-stack.yml up -d
-docker-compose -f utility-stack.yml pull && docker-compose -f utility-stack.yml up -d
+docker compose -f media-stack.yml pull && docker compose -f media-stack.yml up -d
+docker compose -f utility-stack.yml pull && docker compose -f utility-stack.yml up -d
 ```
 
 Or define aliases:
 
 ```
-alias dcm="docker-compose"
-alias dcm-media="docker-compose -f media-stack.yml"
-alias dcm-utils="docker-compose -f utility-stack.yml"
+alias dcm="docker compose"
+alias dcm-media="docker compose -f media-stack.yml"
+alias dcm-utils="docker compose -f utility-stack.yml"
 ```
 
 ---
@@ -12305,9 +11837,9 @@ Containers focused on media automation and streaming:
 - Plex / Jellyfin / Emby
 - Sonarr
 - Radarr
-- Lidarr / Readarr
+- Lidarr
 - Prowlarr
-- Overseerr
+- Seerr
 - Bazarr
 - Tautulli
 
@@ -12335,7 +11867,7 @@ Download containers often use lots of CPU and disk. Keeping them separate makes 
 Containers that help you manage your server:
 
 - Portainer (Docker GUI)
-- Overseerr (if not in media)
+- Seerr (if not in media)
 - Dozzle (log viewer)
 - Watchtower (auto updates)
 - Glances / Netdata / Homer dashboards
@@ -12414,7 +11946,7 @@ Update just Radarr?
 Run:
 
 ```bash
-docker-compose -f media.yml pull radarr && docker-compose -f media.yml up -d radarr
+docker compose -f media.yml pull radarr && docker compose -f media.yml up -d radarr
 ```
 
 No need to restart your entire stack.
@@ -12430,7 +11962,7 @@ You know it lives in `media.yml` — not buried in a 1,000-line file.
 
 ##### 💡 Safer changes
 
-Try a new version of Overseerr?  
+Try a new version of Seerr?  
 Test in media stack only. If it fails, tools and core services remain untouched.
 
 ---
@@ -12592,7 +12124,7 @@ Now containers in different stacks can communicate by name across files.
 
 **Media Stack Network:**
 
-- Sonarr, Radarr, Lidarr, Prowlarr, Overseerr, Plex
+- Sonarr, Radarr, Lidarr, Prowlarr, Seerr, Plex
 - Allows media automation apps to talk to each other
 
 **Downloads Network:**
@@ -12658,7 +12190,7 @@ You’ll see all connected containers and their internal IPs.
 
 Does Plex need DB access?  
 Does qBittorrent need to reach Vaultwarden?  
-Does Portainer need to talk to Overseerr?
+Does Portainer need to talk to Seerr?
 
 No?  
 Then don’t put them on the same network.
@@ -12813,7 +12345,7 @@ Labels help identify critical containers, environments, and owners.
 
 ---
 
-#### ✅ 5) Best Practice: Labels in docker-compose (Nice and Tidy)
+#### ✅ 5) Best Practice: Labels in docker compose (Nice and Tidy)
 
 Always define labels inside the service like this:
 
@@ -12875,7 +12407,7 @@ They allow:
 
 ### Example Advanced Folder Layout
 
-As your home server evolves, the **structure of your folders becomes just as important as your docker-compose files.**  
+As your home server evolves, the **structure of your folders becomes just as important as your docker compose files.**  
 A clean, well-organized layout makes everything easier:
 
 ✅ Updating  
@@ -12910,7 +12442,7 @@ Here’s a clean, scalable layout you can use or adapt:
 
 ```
 /volume1/docker/
-├── compose/             # All docker-compose files
+├── compose/             # All docker compose files
 │   ├── media.yml
 │   ├── downloads.yml
 │   ├── tools.yml
@@ -12921,7 +12453,7 @@ Here’s a clean, scalable layout you can use or adapt:
 │   ├── sonarr/
 │   ├── radarr/
 │   ├── prowlarr/
-│   ├── overseerr/
+│   ├── seerr/
 │   ├── qbittorrent/
 │   ├── sabnzbd/
 │   ├── plex/
@@ -12992,7 +12524,7 @@ Here’s a clean, scalable layout you can use or adapt:
 
 ---
 
-#### ✅ Example: Mapping Volumes in docker-compose
+#### ✅ Example: Mapping Volumes in docker compose
 
 Here’s how your `media.yml` might map to this structure:
 
@@ -13001,9 +12533,9 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:4.0.0
     volumes:
-      - /volume1/docker/config/sonarr:/config
-      - /volume1/docker/data/media/tv:/tv
-      - /volume1/docker/data/downloads/complete:/downloads
+      - /volume1/docker/sonarr:/config
+      - /volume1/data/media/tv:/tv
+      - /volume1/data/downloads:/downloads
 ```
 
 **Clean. Consistent. Human-readable.**
@@ -13059,7 +12591,7 @@ This layout makes it incredibly easy to:
 
 It makes:
 
-- Your docker-compose files cleaner
+- Your docker compose files cleaner
 - Your updates safer
 - Your data easier to manage
 - Your home server feel like a professional system
@@ -13087,7 +12619,7 @@ Here’s how to recognize when your NAS has reached its limit, and what to do ne
 If Plex transcoding, Sonarr upgrades, or Docker containers regularly push CPU to 80–100%, your NAS is begging for help.
 
 **Why?**  
-Most Synology units use low-power Intel Celerons or ARM CPUs. Great for storage. Not great for heavy apps.
+The DS218+ is a low-power Celeron with 2 GB of RAM as shipped. It will store and serve this stack. It will not enjoy being a transcode box.
 
 ---
 
@@ -13205,7 +12737,7 @@ Server = **Apps + Processing**
 
 **Result:**  
 ✅ Plex runs smooth  
-✅ Sonarr, Radarr, Overseerr are instant  
+✅ Sonarr, Radarr, Seerr are instant  
 ✅ Fast indexing and scanning  
 ✅ Zero CPU spikes on NAS  
 ✅ NAS stays rock-solid and cool
@@ -13282,7 +12814,7 @@ Offloading containers solves:
 - High CPU usage from Sonarr/Radarr upgrades
 - Plex transcoding stutter
 - Slow downloads/indexing
-- Slow web UIs (Overseerr, Bazarr, Calibre, etc.)
+- Slow web UIs (Seerr, Bazarr, Calibre, etc.)
 - Memory limits (DSM + Docker + containers = RAM death)
 - DSM freezing or crashing under load
 
@@ -13376,9 +12908,9 @@ Your containers on the server will use the NAS shares just like local folders.
 Move the CPU-hungry containers first:
 
 🔥 Plex / Jellyfin / Emby (especially transcoding)  
-🔥 Radarr / Sonarr / Lidarr / Readarr (heavy library scans & updates)  
+🔥 Radarr / Sonarr / Lidarr (heavy library scans & updates)  
 🔥 Prowlarr (indexer syncing)  
-🔥 Overseerr (web UI + API requests)  
+🔥 Seerr (web UI + API requests)  
 🔥 qBittorrent / SABnzbd (disk I/O + unpacking)  
 🔥 Tautulli (analytics)  
 🔥 Reverse proxy (Traefik / Nginx Proxy Manager)  
@@ -13425,13 +12957,13 @@ Later add:
 
 ---
 
-#### ✅ Migration is EASY with docker-compose
+#### ✅ Migration is EASY with docker compose
 
 Your containers are defined in YAML.  
 You can literally copy your stack to the new machine and run:
 
 ```bash
-docker-compose up -d
+docker compose up -d
 ```
 
 Update volume paths, PUID/PGID (match new system), and done.
@@ -13492,13 +13024,13 @@ On Synology:
 On your server:
 
 ```bash
-sudo mount -t nfs 192.168.1.10:/volume1/media /mnt/media
+sudo mount -t nfs 192.168.1.10:/volume1/data/media /mnt/media
 ```
 
 Add to `/etc/fstab` for auto-mount:
 
 ```
-192.168.1.10:/volume1/media /mnt/media nfs defaults 0 0
+192.168.1.10:/volume1/data/media /mnt/media nfs defaults 0 0
 ```
 
 ---
@@ -13555,7 +13087,7 @@ To the server, it looks like a raw disk (e.g., /dev/sdb), not a network share.
 - `/downloads`
 - `/config`
 - General Docker bind mounts
-- Plex, Sonarr, Radarr, qBittorrent, Overseerr
+- Plex, Sonarr, Radarr, qBittorrent, Seerr
 
 **Use iSCSI for:**
 
@@ -13586,7 +13118,7 @@ services:
 1. Map iSCSI LUN to server
 2. Format it (ext4 or xfs)
 3. Mount it (e.g., `/mnt/database`)
-4. Use in docker-compose:
+4. Use in docker compose:
 
 ```yaml
 services:
@@ -13690,7 +13222,7 @@ Settings → Transcoder → “Use hardware acceleration”
 
 - Pass `/dev/dri` device into the container
 
-Example docker-compose:
+Example docker compose:
 
 ```
 devices:
@@ -13740,7 +13272,7 @@ sudo apt install -y nvidia-docker2
 sudo systemctl restart docker
 ```
 
-1. Add runtime to docker-compose:
+1. Add runtime to docker compose:
 
 ```
 runtime: nvidia
@@ -13890,7 +13422,7 @@ Docker Swarm turns multiple machines into a **single virtual Docker host.**
 ✅ Replicated services with `--replicas`  
 ✅ Basic load balancing (built-in)  
 ✅ Rolling updates built-in  
-✅ Almost no learning curve if you already use docker-compose
+✅ Almost no learning curve if you already use docker compose
 
 **Swarm even supports deploying using compose files:**
 
@@ -14044,7 +13576,7 @@ Good setups are:
 
 With a proper setup:  
 ✅ You use version tags (not `latest`)  
-✅ You update with one simple command (`docker-compose pull && docker-compose up -d`)  
+✅ You update with one simple command (`sudo docker compose pull && sudo docker compose up -d`)  
 ✅ You can roll back instantly  
 ✅ Nothing breaks unexpectedly
 
@@ -14078,7 +13610,7 @@ This solves 90% of beginner issues.
 
 ---
 
-#### ✅ 5. docker-compose = Superpowers
+#### ✅ 5. docker compose = Superpowers
 
 When you use compose (instead of clicking in the UI):  
 ✅ Your entire setup is defined in code (infrastructure-as-code)  
@@ -14158,9 +13690,9 @@ Doing Docker the right way =
 ✅ Future-ready  
 ✅ Actually fun to build
 
-### Your Next Steps (Link to docker-compose advanced / media stack article)
+### Your Next Steps (Link to docker compose advanced / media stack article)
 
-You now understand **how to build Docker on Synology the right way**—with proper structure, permissions, docker-compose, backups, security, and performance in mind.
+You now understand **how to build Docker on Synology the right way**—with proper structure, permissions, docker compose, backups, security, and performance in mind.
 
 So what’s the smartest next move?
 
@@ -14171,9 +13703,9 @@ Here’s the recommended path forward:
 
 ---
 
-#### ✅ Step 1: Master docker-compose (Advanced Techniques)
+#### ✅ Step 1: Master docker compose (Advanced Techniques)
 
-Even if you’re already using docker-compose, the **advanced features** will take your stack from “it works” to “this is pure wizardry.”
+Even if you’re already using docker compose, the **advanced features** will take your stack from “it works” to “this is pure wizardry.”
 
 In the next article, we’ll cover:
 
@@ -14186,23 +13718,23 @@ In the next article, we’ll cover:
 - Secrets and configs (safer than env vars)
 - Smart restart policies (stop infinite crash loops)
 
-**This turns docker-compose into REAL DevOps power.**
+**This turns docker compose into REAL DevOps power.**
 
 ---
 
 #### ✅ Step 2: Build the Ultimate Media Automation Stack
 
-Once docker-compose is dialed in, it’s time to assemble the *dream team* of self-hosted media apps:
+Once docker compose is dialed in, it’s time to assemble the *dream team* of self-hosted media apps:
 
 🔥 Plex / Jellyfin / Emby (media server)  
-🔥 Sonarr / Radarr / Lidarr / Readarr (media automation)  
+🔥 Sonarr / Radarr / Lidarr (media automation)  
 🔥 Prowlarr (indexer manager)  
 🔥 SABnzbd / qBittorrent / NZBGet (downloaders)  
 🔥 Unpackerr (auto extract)  
 🔥 Bazarr (subtitles)  
-🔥 Overseerr (requests + user management)  
+🔥 Seerr (requests + user management)  
 🔥 Tautulli (analytics)  
-🔥 Calibre / Audiobookshelf / Readarr (ebooks)  
+🔥 Calibre / Audiobookshelf (ebooks)  
 🔥 And more…
 
 We’ll walk through:  
@@ -14211,7 +13743,7 @@ We’ll walk through:
 ✅ Volume mappings done right  
 ✅ Network isolation for clean communication  
 ✅ Handling PUID/PGID across the entire stack  
-✅ Real-world docker-compose example (copy + adapt)  
+✅ Real-world docker compose example (copy + adapt)  
 ✅ Optional: Offload heavy apps to a mini PC/server  
 ✅ Optional: Add reverse proxy + SSL + domain name  
 ✅ Optional: Add GPU transcoding support

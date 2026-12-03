@@ -35,9 +35,7 @@ Pi-hole also runs on this NAS. It is DNS filtering, not a step in this pipeline.
 
 Bring the download client up before the apps that call it, and Prowlarr before you expect Sonarr and Radarr to have indexers. Plex can come up once a library folder exists; it does not have to wait on the arr apps, but an empty library is all it will show until an import lands.
 
-TODO: the actual shared-folder paths on my volume. The guide’s examples use `/volume1/docker`, `/volume1/media`, and `/volume1/downloads`. I have not copied my live paths into this note.
-
-TODO: whether downloads and the library are on the same Btrfs volume. The DS218+ in the homelab repo is a 2-bay SHR on Btrfs, which is one storage pool unless I have split it. Hardlinks only work when the download folder and the library folder are on the same filesystem. If they are, Sonarr and Radarr can import with a hardlink instead of copying the file twice. [TRaSH Guides’ Synology hardlink note](https://trash-guides.info/Hardlinks/How-to-setup-for/Synology/) is the reference I already point at from the Docker guide. If they are not on the same volume, imports will copy, and a 2-bay fills up faster than people expect.
+Config for the containers is on `/volume1/docker`. The library and the downloads are both on `/volume1/data`, which is why an import can hardlink instead of copy. That layout, and the PUID `1027` / PGID `65536` from `id`, are in the guide. qBittorrent’s web UI is port `8090`.
 
 ## What I am not putting on the public internet
 
@@ -55,8 +53,6 @@ Plex on this CPU should be direct play whenever the client can do it. The J3355 
 
 ## Before this leaves draft
 
-- [ ] Paste the real download root and library roots.
-- [ ] Say whether those paths share a filesystem, and whether imports hardlink.
 - [ ] List indexers only if I want them public. Otherwise say “Prowlarr syncs them” and stop.
 - [ ] Note quality profiles and Bazarr languages, or leave them out on purpose.
 - [ ] Note VPN-or-not in front of qBittorrent.
