@@ -42,6 +42,20 @@ The post body starts here.
 - `updatedDate`, `image`, and `imageAlt` are optional. `image` is a path in `public/`, such as `/images/blog/my-post/hero.png`.
 - The filename becomes the URL: `src/content/blog/my-note.md` is served at `/blog/my-note/`. Do not rename a published file. The URL is the slug.
 
+## Newsletter
+
+`.github/workflows/newsletter.yml` runs `scripts/send_newsletter.py`. The script is Python's standard library only. It emails Buttondown subscribers when a dont-do-it-for-me post is public. The subject is the post title. The body is the description, a blank line, and a link to the post.
+
+It runs in three cases:
+
+- A push to `main` that touches `src/content/blog/`. Only files added in that push are considered (`git diff --diff-filter=A` between the commits before and after the push).
+- Every day at 15:30 UTC. That catches a post whose `pubDate` was still in the future when it was pushed. Only posts dated today are considered.
+- A manual run (`workflow_dispatch`) with an optional slug.
+
+A post qualifies when its tags include `dont-do-it-for-me`, `draft` is not true, and `pubDate` is today or earlier in UTC. The job then waits until `https://theaielwaste.io/blog/<slug>/` returns 200 and the page contains the title (a browser User-Agent, every 30 seconds, up to 15 minutes). If that never happens, the job fails. If Buttondown already has an email with that exact subject, the post is skipped. Otherwise the script creates an email with status `about_to_send`.
+
+The repository secret is `BUTTONDOWN_API_KEY`. If it is missing, the script prints a notice and exits successfully. It does not print the key.
+
 ## What’s here
 
 | Path | Page |
