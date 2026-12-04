@@ -1,0 +1,42 @@
+name: Newsletter
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "src/content/blog/**"
+  schedule:
+    # Daily, for a post whose pubDate was still in the future when it was pushed.
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Blog slug (filename without the extension)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: newsletter
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Email subscribers about new posts
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          SLUG: ${{ inputs.slug }}
+        run: python3 scripts/send_newsletter.py
