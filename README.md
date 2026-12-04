@@ -60,7 +60,7 @@ The repository secret is `BUTTONDOWN_API_KEY`. If it is missing, the script prin
 
 | Path | Page |
 | --- | --- |
-| `/` | Short pitch, featured guide |
+| `/` | Short pitch. No featured post |
 | `/about/` | Summary, work, education, skills |
 | `/projects/` | Case studies and the homelab diagram |
 | `/now/` | What I’m working on, dated |
@@ -72,15 +72,15 @@ The repository secret is `BUTTONDOWN_API_KEY`. If it is missing, the script prin
 | `/rss.xml` | Full-text feed of posts that are public at build time |
 | `/sitemap-index.xml` | Sitemap |
 
-The published Docker guide lives at:
+The published Docker post lives at:
 
 `/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/`
 
-That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. It was imported from the WordPress post dated 2025-10-19. Wording, headings, code blocks, and checklists are preserved. The only image on that post was the featured image; it is stored at `public/images/blog/synology-docker-guide/hero.jpg` and is not hotlinked.
+That is `https://theaielwaste.io/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/` once the domain is attached. The slug is unchanged from the WordPress import dated 2025-10-19. The title and body are the DS218+ setup. The image is still `public/images/blog/synology-docker-guide/hero.jpg`.
 
 Remote HTTP on the homelab is a Cloudflare Tunnel. Tailscale isn't the current setup. Andrew used it before, and it's still a reasonable mesh for someone building their own. The homelab repo README still describes Tailscale as current. That file isn't in this repo.
 
-`watchtower-safely-on-synology` is published (`draft: false`, `pubDate` 2026-12-03). `sudo-e-on-synology` is `draft: false` with `pubDate` 2026-12-10, so a build before that date omits it. The other notes in `src/content/blog/` stay drafts until Andrew reviews them. Drafts are not in the production build. The AI-video note is one of those drafts. It does not name the channel. The projects page mentions the pipeline only, with no name and no account links.
+`watchtower-safely-on-synology` is published (`draft: false`, `pubDate` 2026-10-18). `sudo-e-on-synology` is `draft: false` with `pubDate` 2026-12-10, so a build before that date omits it. The other notes in `src/content/blog/` stay drafts until Andrew reviews them. Drafts are not in the production build. The AI-video note is one of those drafts. It does not name the channel. The projects page mentions the pipeline only, with no name and no account links.
 
 Canonical URLs use `https://theaielwaste.io` and a trailing slash. The default social image is `public/og.png` (1200×630). Per-post titles and descriptions come from the page. There is no analytics script.
 

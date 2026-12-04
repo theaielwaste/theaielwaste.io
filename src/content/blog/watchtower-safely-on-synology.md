@@ -15,7 +15,7 @@ The Discord URL below is a placeholder. Do not paste a real webhook into a file 
 
 This is the DS218+ on DSM 7.2. Docker runs in Container Manager, and the stack is a Project. The compose file is `/volume1/docker/appdata/docker-compose.yml`. `.env` sets `DOCKERCONFDIR=/volume1/docker/appdata`, `PUID=1027`, `PGID=65536`, and `TZ=America/Chicago`. Files on those shares are `dockerlimited:dockergroup`.
 
-The long Docker write-up is [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). This note is only Watchtower, and only the way I am willing to run it.
+The Docker write-up is [Docker on my Synology DS218+, the way I actually run it](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). This note is only Watchtower, and only the way I am willing to run it.
 
 ## Why it lives in the same compose file
 
@@ -85,6 +85,8 @@ I put the label on:
 - unpackerr
 - dockerproxy
 - homepage
+- audiobookshelf
+- dozzle
 
 I leave it off:
 

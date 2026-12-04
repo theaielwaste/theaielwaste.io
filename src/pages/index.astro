@@ -2,10 +2,9 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { personId, site, websiteId } from '../data/site';
-import { byDateDesc, formatDate, isPublic } from '../lib/posts';
+import { byDateDesc, isPublic } from '../lib/posts';
 
 const posts = (await getCollection('blog', isPublic)).sort(byDateDesc);
-const guide = posts.find((post) => post.id.startsWith('transform-your-synology'));
 const latestDdifm = posts.find((post) => post.data.tags.includes(site.ddifmTag));
 
 const person = {
@@ -126,28 +125,6 @@ const website = {
       </li>
     </ol>
   </section>
-
-  {guide && (
-    <section class="section" aria-labelledby="guide-heading">
-      <div class="section-head">
-        <h2 id="guide-heading">From the blog</h2>
-        <a href="/blog/">All writing</a>
-      </div>
-      <article class="feature panel">
-        {guide.data.image && (
-          <img src={guide.data.image} alt={guide.data.imageAlt ?? ''} width="960" height="720" loading="lazy" decoding="async" />
-        )}
-        <div class="copy">
-          <p class="meta">{formatDate(guide.data.pubDate)} · Guide</p>
-          <h3 style="font-family: var(--serif); font-size: 1.7rem; letter-spacing: -0.03em; margin: 0.4rem 0;">
-            <a href={`/blog/${guide.id}/`}>{guide.data.title}</a>
-          </h3>
-          <p>{guide.data.description}</p>
-          <p style="margin-top: 0.9rem;"><a href={`/blog/${guide.id}/`}>Read the guide</a></p>
-        </div>
-      </article>
-    </section>
-  )}
 
   <section class="section" aria-labelledby="stack-heading">
     <div class="section-head">

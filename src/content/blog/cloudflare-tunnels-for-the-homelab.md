@@ -11,7 +11,7 @@ draft: true
 
 Draft for review. Hostnames and the list of published services are TODOs. Nothing below is a claim about which names are live.
 
-`cloudflared` is part of the stack in the [homelab repository](https://github.com/theaielwaste/homelab). The résumé line is the short version: Cloudflare Tunnels and DNS, for secure external access. This note is the shape of that setup. Docker itself — networks, compose, where the container’s config lives — is in [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/).
+`cloudflared` is part of the stack in the [homelab repository](https://github.com/theaielwaste/homelab). The résumé line is the short version: Cloudflare Tunnels and DNS, for secure external access. This note is the shape of that setup. Docker itself — networks, compose, where the container’s config lives — is in [Docker on my Synology DS218+, the way I actually run it](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/).
 
 ## What the tunnel actually does
 
