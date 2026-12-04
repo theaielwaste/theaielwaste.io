@@ -4,18 +4,20 @@
  * Remote HTTP is Cloudflare Tunnel. Tailscale is not part of this diagram.
  */
 const services = [
-  'Plex',
-  'Sonarr',
   'Radarr',
+  'Sonarr',
   'Bazarr',
   'Prowlarr',
   'SABnzbd',
   'qBittorrent',
-  'Unpackerr',
   'Seerr',
   'Tautulli',
+  'Unpackerr',
+  'Plex',
   'dockerproxy',
   'Homepage',
+  'Audiobookshelf',
+  'Dozzle',
   'Watchtower',
 ];
 ---
@@ -25,7 +27,7 @@ const services = [
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-labelledby="homelab-diagram-title homelab-diagram-desc">
       <title id="homelab-diagram-title">Homelab architecture</title>
       <desc id="homelab-diagram-desc">
-        Internet traffic reaches a Synology DS218+ through a Cloudflare Tunnel. Container Manager project arr-compose runs Plex, Sonarr, Radarr, Bazarr, Prowlarr, SABnzbd, qBittorrent, Unpackerr, Seerr, Tautulli, dockerproxy, Homepage, and Watchtower. Those apps share the /volume1/data share, mounted in the containers as /data. cloudflared, Dozzle, and Pi-hole are on the NAS and are not services in that compose file.
+        Internet traffic reaches a Synology DS218+ through a Cloudflare Tunnel. Container Manager project arr-compose runs Radarr, Sonarr, Bazarr, Prowlarr, SABnzbd, qBittorrent, Seerr, Tautulli, Unpackerr, Plex, dockerproxy, Homepage, Audiobookshelf, Dozzle, and Watchtower. Downloads and the library are the /volume1/data share, mounted in the containers that need it as /data. cloudflared and Pi-hole are on the NAS and are not services in that compose file.
       </desc>
       <style>
         .d-box { fill: var(--bg-elev); stroke: var(--line); }
@@ -67,11 +69,10 @@ const services = [
       <rect class="d-box" x="48" y="478" width="864" height="96" stroke-width="1.5" />
       <text class="d-muted" x="72" y="508" font-size="13" letter-spacing="0.06em">ON THE NAS, NOT IN ARR-COMPOSE</text>
       <text class="d-ink" x="72" y="540" font-size="16">cloudflared · the tunnel connector</text>
-      <text class="d-ink" x="400" y="540" font-size="16">Dozzle · container logs</text>
-      <text class="d-ink" x="680" y="540" font-size="16">Pi-hole · DNS</text>
+      <text class="d-ink" x="520" y="540" font-size="16">Pi-hole · DNS</text>
     </svg>
   </div>
   <figcaption class="note" style="margin-top: 0.7rem;">
-    Internet, then a Cloudflare Tunnel, then the DS218+. The thirteen names are the arr-compose services. dockerproxy is the socket proxy Homepage talks to. <code>/data</code> in the containers is <code>/volume1/data</code> on the NAS.
+    Internet, then a Cloudflare Tunnel, then the DS218+. The fifteen names are the arr-compose services. dockerproxy is the socket proxy Homepage talks to. <code>/data</code> in the containers is <code>/volume1/data</code> on the NAS. Pi-hole and cloudflared are on the box and are not in that file.
   </figcaption>
 </figure>

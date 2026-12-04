@@ -9,18 +9,20 @@ const crumbs = [
 ];
 
 const compose = [
-  'Plex',
-  'Sonarr',
   'Radarr',
+  'Sonarr',
   'Bazarr',
   'Prowlarr',
   'SABnzbd',
   'qBittorrent',
-  'Unpackerr',
   'Seerr',
   'Tautulli',
+  'Unpackerr',
+  'Plex',
   'dockerproxy',
   'Homepage',
+  'Audiobookshelf',
+  'Dozzle',
   'Watchtower',
 ];
 ---
@@ -119,7 +121,7 @@ const compose = [
         <h3>Result</h3>
         <p>
           Imports hardlink because it's one filesystem. The names I want public go out through a Cloudflare Tunnel. The router doesn't forward ports.
-          Dozzle, Pi-hole, and <code>cloudflared</code> are on the NAS too. They're just not in this compose file.
+          Pi-hole and <code>cloudflared</code> are on the NAS too. They're just not in this compose file. Dozzle and Audiobookshelf are.
           The public copy is <a href={site.homelab}>github.com/theaielwaste/homelab</a>.
         </p>
         <p style="margin-top: 0.8rem;">

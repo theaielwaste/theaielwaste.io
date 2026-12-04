@@ -13,7 +13,7 @@ draft: true
 
 Draft for review. Paths, indexers, and quality settings marked TODO are blanks, not a record of a specific choice.
 
-The long version of running Docker on a Synology is [Transform Your Synology NAS with Docker](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). That guide covers Container Manager, compose, PUID/PGID, folder layout, backups, and security. This note does not repeat it. It is only the media path I run on the DS218+: Prowlarr, Sonarr, Radarr, Bazarr, SABnzbd, qBittorrent, Unpackerr, Seerr, Plex, and Tautulli.
+The long version of running Docker on a Synology is [Docker on my Synology DS218+, the way I actually run it](/blog/transform-your-synology-nas-with-docker-the-ultimate-guide/). That guide covers Container Manager, compose, PUID/PGID, folder layout, backups, and security. This note does not repeat it. It is only the media path I run on the DS218+: Prowlarr, Sonarr, Radarr, Bazarr, SABnzbd, qBittorrent, Unpackerr, Seerr, Plex, and Tautulli.
 
 Use the compose pattern, the shared network, and the PUID/PGID section from the guide. If those are wrong, nothing below matters.
 
