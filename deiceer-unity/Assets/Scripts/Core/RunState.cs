@@ -42,6 +42,8 @@ namespace DeICEer.Core
         public List<CraftedItem> Inventory { get; } = new List<CraftedItem>();
         public CraftedItem WorkbenchItem { get; private set; }
         public string LastMessage { get; private set; } = string.Empty;
+
+        public void SetLastMessage(string message) => LastMessage = message ?? string.Empty;
         public float LastNightRisk { get; private set; }
         public bool LastNightSucceeded { get; private set; }
 
@@ -75,6 +77,7 @@ namespace DeICEer.Core
             if (Phase != DayPhase.Crafting)
             {
                 message = "Not crafting right now.";
+                LastMessage = message;
                 return false;
             }
 
@@ -82,12 +85,14 @@ namespace DeICEer.Core
             if (recipe == null)
             {
                 message = "Unknown recipe.";
+                LastMessage = message;
                 return false;
             }
 
             if (WorkbenchItem != null && !WorkbenchItem.IsBotched && !WorkbenchItem.IsFinished)
             {
                 message = "Finish or scrap the piece on the bench first.";
+                LastMessage = message;
                 return false;
             }
 
@@ -155,6 +160,7 @@ namespace DeICEer.Core
             if (WorkbenchItem == null)
             {
                 message = "Nothing to scrap.";
+                LastMessage = message;
                 return false;
             }
 
@@ -162,6 +168,41 @@ namespace DeICEer.Core
                 ? "Scrapped botched piece in-shop. Safe — no shipment heat."
                 : "Scrapped unfinished piece.";
             WorkbenchItem = null;
+            LastMessage = message;
+            return true;
+        }
+
+        /// <summary>Rotate inventory so a buried piece becomes the active (last) slot.</summary>
+        public bool RotateInventory(out string message)
+        {
+            if (Inventory.Count < 2)
+            {
+                message = Inventory.Count == 0 ? "Inventory empty." : "Only one finished piece — nothing to rotate.";
+                LastMessage = message;
+                return false;
+            }
+
+            var first = Inventory[0];
+            Inventory.RemoveAt(0);
+            Inventory.Add(first);
+            var top = Inventory[Inventory.Count - 1];
+            message = $"Active piece: {top.Recipe.DisplayName} (Q{top.OpQuality}).";
+            LastMessage = message;
+            return true;
+        }
+
+        public bool ScrapInventoryItem(int inventoryIndex, out string message)
+        {
+            if (inventoryIndex < 0 || inventoryIndex >= Inventory.Count)
+            {
+                message = "Invalid inventory slot.";
+                LastMessage = message;
+                return false;
+            }
+
+            var item = Inventory[inventoryIndex];
+            Inventory.RemoveAt(inventoryIndex);
+            message = $"Scrapped {item.Recipe.DisplayName} in-shop. Safe — no shipment heat.";
             LastMessage = message;
             return true;
         }

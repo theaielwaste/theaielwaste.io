@@ -6,25 +6,32 @@ namespace DeICEer.Tests
     public sealed class RunStateTests
     {
         [Test]
-        public void Shipping_botch_spikes_heat()
+        public void StartBlank_failure_updates_last_message()
         {
-            // Direct heat path: craft, force botch into inventory bypass is blocked by CanShip —
-            // verify AddShopHeat / max fail via ignored raid ticket path instead.
-            var run = new RunState(new SequenceRandom(0.99f, 0.99f, 0.99f, 0.99f, 0.99f));
-            Assert.AreEqual(1, run.Day);
-            run.AddShopHeat(1f);
-            Assert.AreEqual(1f, run.ShopHeat);
+            var run = new RunState(new SequenceRandom(0.99f));
+            Assert.IsTrue(run.StartBlank("community-day-pass", out _));
+            Assert.IsFalse(run.StartBlank("jammer", out var msg));
+            Assert.AreEqual(msg, run.LastMessage);
+            StringAssert.Contains("Finish or scrap", run.LastMessage);
         }
 
         [Test]
         public void Meeting_day1_and_night_advances()
         {
-            var run = new RunState(new SequenceRandom(0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 0.99f));
-            Assert.IsTrue(run.StartBlank("community-day-pass", out _));
-            run.Strike();
-            run.Strike();
-            Assert.IsTrue(run.FinishWorkbench(out _));
-            Assert.IsTrue(run.ShipToDemand(0, 0, out _));
+            var rolls = new float[32];
+            for (var i = 0; i < rolls.Length; i++) rolls[i] = 0.99f;
+            var run = new RunState(new SequenceRandom(rolls));
+            Assert.AreEqual(1, run.Day);
+
+            for (var n = 0; n < 2; n++)
+            {
+                Assert.IsTrue(run.StartBlank("community-day-pass", out _));
+                run.Strike();
+                run.Strike();
+                Assert.IsTrue(run.FinishWorkbench(out _));
+                Assert.IsTrue(run.ShipToDemand(0, 0, out _));
+            }
+
             Assert.IsTrue(run.CloseChuteAndResolveNight(out _));
             Assert.AreEqual(DayPhase.DaySummary, run.Phase);
             Assert.IsTrue(run.AdvanceToNextDay(out _));
@@ -41,30 +48,30 @@ namespace DeICEer.Tests
         }
 
         [Test]
-        public void Max_shop_heat_fails_run()
+        public void Inventory_rotate_and_scrap_unblocks_active_slot()
         {
-            var run = new RunState(new SequenceRandom(0.99f));
+            var run = new RunState(new SequenceRandom(0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 0.99f));
             run.StartBlank("community-day-pass", out _);
             run.FinishWorkbench(out _);
-            // Fulfill then spike heat via repeated botch ship isn't possible; use AddShopHeat through raid fail:
-            run.AddShopHeat(RunState.MaxShopHeat);
-            // Shipping after max should trip fail in ShipToDemand — simulate by closing with heat already max from unmet raid on later day.
-            // Direct: craft path that checks heat after ship
-            var run2 = new RunState(new SequenceRandom(0.99f, 0.99f, 0.99f, 0.99f, 0.99f, 0.99f));
-            run2.BeginDay(2);
-            // Ignore jammer raid ticket → CloseChute adds heat; also unmet community → fail demands first.
-            // Force heat fail:
-            run2.AddShopHeat(0.9f);
-            run2.StartBlank("jammer", out _);
-            // Botch intentionally
-            var item = run2.WorkbenchItem;
-            item.MarkBotched();
-            // Can't finish botch into inventory via FinishWorkbench
-            Assert.IsFalse(run2.FinishWorkbench(out _));
-            run2.ScrapWorkbench(out _);
+            run.StartBlank("jammer", out _);
+            run.FinishWorkbench(out _);
+            Assert.AreEqual(2, run.Inventory.Count);
+            Assert.AreEqual(DemandTag.Jammer, run.Inventory[run.Inventory.Count - 1].Recipe.Tag);
 
-            run2.AddShopHeat(0.2f);
-            Assert.GreaterOrEqual(run2.ShopHeat, RunState.MaxShopHeat);
+            Assert.IsTrue(run.RotateInventory(out _));
+            Assert.AreEqual(DemandTag.CommunityPass, run.Inventory[run.Inventory.Count - 1].Recipe.Tag);
+
+            Assert.IsTrue(run.ScrapInventoryItem(run.Inventory.Count - 1, out _));
+            Assert.AreEqual(1, run.Inventory.Count);
+        }
+
+        [Test]
+        public void Max_shop_heat_clamps()
+        {
+            var run = new RunState(new SequenceRandom(0.99f));
+            run.AddShopHeat(0.9f);
+            run.AddShopHeat(0.2f);
+            Assert.AreEqual(RunState.MaxShopHeat, run.ShopHeat);
         }
     }
 }

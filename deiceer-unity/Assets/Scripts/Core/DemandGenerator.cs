@@ -17,7 +17,7 @@ namespace DeICEer.Core
                         "d1-ruiz",
                         "2× Community Day Passes for the Ruiz kids’ aunt",
                         DemandTag.CommunityPass,
-                        quantityRequired: 1,
+                        quantityRequired: 2,
                         minQuality: 1,
                         DemandSource.Community));
                     break;

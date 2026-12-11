@@ -59,8 +59,8 @@ namespace DeICEer.Bootstrap
         {
             var go = GameObject.Find(name);
             if (go == null) return;
-            if (Application.isPlaying) Object.Destroy(go);
-            else Object.DestroyImmediate(go);
+            // Always immediate: deferred Destroy breaks GameSession singleton + cursor lock on rebuild.
+            Object.DestroyImmediate(go);
         }
 
         private static void CreateLighting()
@@ -218,11 +218,15 @@ namespace DeICEer.Bootstrap
             var renderer = go.GetComponent<MeshRenderer>();
             if (renderer != null)
             {
-                // Runtime material — URP Lit if available, else Standard/Unlit
-                var shader = Shader.Find("Universal Render Pipeline/Lit")
-                             ?? Shader.Find("Universal Render Pipeline/Simple Lit")
-                             ?? Shader.Find("Standard")
-                             ?? Shader.Find("Unlit/Color");
+                // Only use URP shaders when a URP pipeline asset is assigned; otherwise Standard/Unlit.
+                Shader shader = null;
+                if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline != null)
+                {
+                    shader = Shader.Find("Universal Render Pipeline/Lit")
+                             ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+                }
+
+                shader ??= Shader.Find("Standard") ?? Shader.Find("Unlit/Color");
                 if (shader != null)
                 {
                     var mat = new Material(shader);
