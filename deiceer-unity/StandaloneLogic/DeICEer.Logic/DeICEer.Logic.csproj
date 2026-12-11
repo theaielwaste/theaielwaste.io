@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <RootNamespace>DeICEer.Core</RootNamespace>
+    <AssemblyName>DeICEer.Logic</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Assets\Scripts\Core\**\*.cs" Link="Core\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

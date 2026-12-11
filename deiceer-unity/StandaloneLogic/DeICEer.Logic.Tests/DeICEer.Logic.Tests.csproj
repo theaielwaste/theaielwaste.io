@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DeICEer.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DeICEer.Logic\DeICEer.Logic.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\Assets\Tests\EditMode\StrikeCalculatorTests.cs" Link="StrikeCalculatorTests.cs" />
+    <Compile Include="..\..\Assets\Tests\EditMode\ScoringAndDemandTests.cs" Link="ScoringAndDemandTests.cs" />
+    <Compile Include="..\..\Assets\Tests\EditMode\RelicStackingTests.cs" Link="RelicStackingTests.cs" />
+    <Compile Include="..\..\Assets\Tests\EditMode\RunStateTests.cs" Link="RunStateTests.cs" />
+  </ItemGroup>
+</Project>
