@@ -41,6 +41,20 @@ namespace DeICEer.Player
 
         private void OnDisable()
         {
+            // Skip unlock while tearing down during an in-play rebuild (new controller re-locks).
+            if (!isActiveAndEnabled && gameObject != null && !gameObject.scene.IsValid())
+                return;
+            if (!Application.isPlaying)
+                return;
+
+            // Only unlock if no other FP controller remains.
+            var others = FindObjectsByType<FirstPersonController>(FindObjectsSortMode.None);
+            foreach (var other in others)
+            {
+                if (other != null && other != this && other.isActiveAndEnabled)
+                    return;
+            }
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }

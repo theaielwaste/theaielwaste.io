@@ -82,7 +82,7 @@ namespace DeICEer.UI
 
             GUILayout.Space(8);
             GUILayout.Label("WASD move · mouse look · E/Click interact · Esc free cursor", label);
-            GUILayout.Label("Copy ban: never “your forged ID” / “pass your checkpoint.”", label);
+            GUILayout.Label("Drop Counter: Q rotate inventory · Shift+E scrap active piece", label);
 
             GUILayout.EndVertical();
             GUILayout.EndArea();

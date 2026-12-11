@@ -32,6 +32,12 @@ namespace DeICEer.Core
 
         public bool TryFulfill(CraftedItem item, out string message)
         {
+            if (IsMet)
+            {
+                message = "That protection ticket is already cleared.";
+                return false;
+            }
+
             if (item == null || !item.CanShip)
             {
                 message = "That piece cannot fulfill a protection ticket.";

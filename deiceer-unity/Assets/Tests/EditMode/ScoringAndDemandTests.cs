@@ -6,11 +6,12 @@ namespace DeICEer.Tests
     public sealed class ScoringAndDemandTests
     {
         [Test]
-        public void Day1_has_single_community_demand()
+        public void Day1_has_single_community_demand_for_two_passes()
         {
             var demands = DemandGenerator.ForDay(1);
             Assert.AreEqual(1, demands.Count);
             Assert.AreEqual(DemandTag.CommunityPass, demands[0].Tag);
+            Assert.AreEqual(2, demands[0].QuantityRequired);
         }
 
         [Test]
@@ -28,11 +29,12 @@ namespace DeICEer.Tests
         [Test]
         public void Matching_finished_item_fulfills_ticket()
         {
-            var demand = DemandGenerator.ForDay(1)[0];
+            var demand = new ProtectionDemand("t", "test", DemandTag.CommunityPass, 1, 1, DemandSource.Community);
             var item = new CraftedItem(SliceCatalog.GetRecipeByTag(DemandTag.CommunityPass));
             item.Finish();
             Assert.IsTrue(demand.TryFulfill(item, out _));
             Assert.IsTrue(demand.IsMet);
+            Assert.IsFalse(demand.TryFulfill(item, out _));
         }
 
         [Test]

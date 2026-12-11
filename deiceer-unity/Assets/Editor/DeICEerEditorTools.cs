@@ -13,13 +13,17 @@ namespace DeICEer.EditorTools
         [MenuItem("DeICEer/Create Default ScriptableObjects")]
         public static void CreateScriptableObjects()
         {
-            EnsureFolder("Assets/ScriptableObjects");
-            EnsureFolder("Assets/ScriptableObjects/Recipes");
-            EnsureFolder("Assets/ScriptableObjects/Contraptions");
+            // Resources paths so ContentLoader picks them up at runtime.
+            EnsureFolder("Assets/Resources");
+            EnsureFolder("Assets/Resources/DeICEer");
+            EnsureFolder("Assets/Resources/DeICEer/Recipes");
+            EnsureFolder("Assets/Resources/DeICEer/Contraptions");
+
+            SliceCatalog.ResetToDefaults();
 
             foreach (var recipe in SliceCatalog.Recipes)
             {
-                var path = $"Assets/ScriptableObjects/Recipes/Recipe_{recipe.Id}.asset";
+                var path = $"Assets/Resources/DeICEer/Recipes/Recipe_{recipe.Id}.asset";
                 if (AssetDatabase.LoadAssetAtPath<RecipeDefinition>(path) != null) continue;
                 var asset = ScriptableObject.CreateInstance<RecipeDefinition>();
                 asset.Id = recipe.Id;
@@ -38,7 +42,7 @@ namespace DeICEer.EditorTools
 
             foreach (var c in SliceCatalog.Contraptions)
             {
-                var path = $"Assets/ScriptableObjects/Contraptions/Contraption_{c.Id}.asset";
+                var path = $"Assets/Resources/DeICEer/Contraptions/Contraption_{c.Id}.asset";
                 if (AssetDatabase.LoadAssetAtPath<ContraptionDefinition>(path) != null) continue;
                 var asset = ScriptableObject.CreateInstance<ContraptionDefinition>();
                 asset.Id = c.Id;
@@ -50,7 +54,7 @@ namespace DeICEer.EditorTools
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log("DeICEer: Recipe and Contraption ScriptableObjects created.");
+            Debug.Log("DeICEer: ScriptableObjects created under Assets/Resources/DeICEer/ (loaded by ContentLoader).");
         }
 
         [MenuItem("DeICEer/Rebuild Workshop In Open Scene")]

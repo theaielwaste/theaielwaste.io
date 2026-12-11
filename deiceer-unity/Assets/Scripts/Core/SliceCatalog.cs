@@ -2,10 +2,10 @@ using System.Collections.Generic;
 
 namespace DeICEer.Core
 {
-    /// <summary>Vertical-slice recipe and contraption definitions (4 recipes, 3 rack buffs).</summary>
+    /// <summary>Vertical-slice recipe and contraption definitions. Defaults are code; Unity may override via Configure.</summary>
     public static class SliceCatalog
     {
-        public static IReadOnlyList<RecipeData> Recipes { get; } = new List<RecipeData>
+        private static readonly IReadOnlyList<RecipeData> DefaultRecipes = new List<RecipeData>
         {
             new RecipeData(
                 "community-day-pass",
@@ -65,12 +65,33 @@ namespace DeICEer.Core
                 hardStressThreshold: 5.5f)
         };
 
-        public static IReadOnlyList<ContraptionData> Contraptions { get; } = new List<ContraptionData>
+        private static readonly IReadOnlyList<ContraptionData> DefaultContraptions = new List<ContraptionData>
         {
             new ContraptionData("cooler-die", "Cooler Die", ContraptionKind.CoolerDie, 0.15f, 3),
             new ContraptionData("quiet-ink", "Quiet Ink", ContraptionKind.QuietInk, 0.2f, 3),
             new ContraptionData("timer-grease", "Timer Grease", ContraptionKind.TimerGrease, 0.25f, 3)
         };
+
+        private static IReadOnlyList<RecipeData> _recipes = DefaultRecipes;
+        private static IReadOnlyList<ContraptionData> _contraptions = DefaultContraptions;
+
+        public static IReadOnlyList<RecipeData> Recipes => _recipes;
+        public static IReadOnlyList<ContraptionData> Contraptions => _contraptions;
+
+        /// <summary>Replace active definitions (e.g. from ScriptableObjects). Pass null to keep a side unchanged.</summary>
+        public static void Configure(IReadOnlyList<RecipeData> recipes, IReadOnlyList<ContraptionData> contraptions)
+        {
+            if (recipes != null && recipes.Count > 0)
+                _recipes = recipes;
+            if (contraptions != null && contraptions.Count > 0)
+                _contraptions = contraptions;
+        }
+
+        public static void ResetToDefaults()
+        {
+            _recipes = DefaultRecipes;
+            _contraptions = DefaultContraptions;
+        }
 
         public static RecipeData GetRecipe(string id)
         {

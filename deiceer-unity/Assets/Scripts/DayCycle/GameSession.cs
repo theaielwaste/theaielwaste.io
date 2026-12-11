@@ -16,14 +16,15 @@ namespace DeICEer.DayCycle
 
         private void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
-
             Instance = this;
+            ContentLoader.ApplyFromResources();
             Run = new RunState(new SystemRandom(randomSeed));
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
         }
 
         public void NotifyChanged() => StateChanged?.Invoke();

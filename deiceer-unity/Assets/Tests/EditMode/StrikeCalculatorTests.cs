@@ -48,14 +48,24 @@ namespace DeICEer.Tests
         }
 
         [Test]
-        public void Cooler_die_multiplier_reduces_effective_botch_curve()
+        public void Cooler_die_slower_stress_gain_lowers_botch_without_double_scale()
         {
             var recipe = SliceCatalog.GetRecipe("community-day-pass");
-            var item = new CraftedItem(recipe);
-            item.ApplySuccessfulStrike(1, 4f, false);
-            var normal = StrikeCalculator.ComputeBotchChance(item, 1f);
-            var cooled = StrikeCalculator.ComputeBotchChance(item, 0.7f);
-            Assert.Less(cooled, normal);
+            var cooled = new CraftedItem(recipe);
+            cooled.ApplySuccessfulStrike(1, recipe.StressPerStrike * 0.7f, false);
+            var normal = new CraftedItem(recipe);
+            normal.ApplySuccessfulStrike(1, recipe.StressPerStrike, false);
+
+            Assert.Less(StrikeCalculator.ComputeBotchChance(cooled), StrikeCalculator.ComputeBotchChance(normal));
+
+            // Striking with Cooler Die multiplier only reduces future stress gain, not re-scales stored stress.
+            var piece = new CraftedItem(recipe);
+            piece.ApplySuccessfulStrike(1, 4f, false);
+            var before = StrikeCalculator.ComputeBotchChance(piece);
+            var afterStrike = StrikeCalculator.Strike(piece, new SequenceRandom(0.99f), 0.7f);
+            Assert.IsTrue(afterStrike.Success);
+            Assert.AreEqual(recipe.StressPerStrike * 0.7f, afterStrike.StressGained, 0.0001f);
+            Assert.Greater(StrikeCalculator.ComputeBotchChance(piece), before);
         }
     }
 }

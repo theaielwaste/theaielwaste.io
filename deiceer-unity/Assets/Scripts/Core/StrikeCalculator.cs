@@ -8,13 +8,17 @@ namespace DeICEer.Core
     /// </summary>
     public static class StrikeCalculator
     {
-        public static float ComputeBotchChance(CraftedItem item, float stressMultiplier = 1f)
+        /// <summary>
+        /// Botch chance from stored Stress only. Cooler Die must reduce stress gain on strike,
+        /// not re-scale this curve (avoids double-applying the buff).
+        /// </summary>
+        public static float ComputeBotchChance(CraftedItem item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
             if (item.IsBotched || item.IsFinished) return 0f;
 
             var recipe = item.Recipe;
-            var effectiveStress = item.Stress * Math.Max(0.05f, stressMultiplier);
+            var effectiveStress = item.Stress;
 
             if (effectiveStress < recipe.SoftStressThreshold)
             {
@@ -43,7 +47,7 @@ namespace DeICEer.Core
             if (item.IsFinished)
                 return new StrikeResult(false, false, 0f, 0, 0f, false, "Piece already finished.");
 
-            var chance = ComputeBotchChance(item, stressGainMultiplier);
+            var chance = ComputeBotchChance(item);
             var roll = random.NextFloat();
             if (roll < chance)
             {

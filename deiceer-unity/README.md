@@ -28,6 +28,7 @@ This folder is a self-contained Unity project living inside `theaielwaste.io` on
 | Mouse | Look (Esc toggles cursor) |
 | E / LMB | Interact |
 | At anvil | E strike · Shift+E finish · R scrap |
+| At Drop Counter | E ship · Q rotate inventory · Shift+E scrap active |
 
 ### Stations
 
