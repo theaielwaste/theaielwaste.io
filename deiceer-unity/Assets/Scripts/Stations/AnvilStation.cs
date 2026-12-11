@@ -10,6 +10,8 @@ namespace DeICEer.Stations
     /// <summary>Press-your-luck striking. Hold Shift+E to finish; R to scrap.</summary>
     public sealed class AnvilStation : MonoBehaviour, IInteractable
     {
+        private bool _handledHotkeyThisFrame;
+
         public string Prompt
         {
             get
@@ -27,25 +29,36 @@ namespace DeICEer.Stations
         public bool CanInteract => GameSession.Instance != null &&
                                    GameSession.Instance.Run.Phase == DayPhase.Crafting;
 
+        private void LateUpdate()
+        {
+            _handledHotkeyThisFrame = false;
+        }
+
         private void Update()
         {
             // R scraps without requiring E/click (prompt and README promise standalone R).
             var keyboard = Keyboard.current;
             if (keyboard == null || !keyboard.rKey.wasPressedThisFrame) return;
-            if (!IsFocusedByPlayer()) return;
+            if (!CanInteract || !IsFocusedByPlayer()) return;
 
             var session = GameSession.Instance;
             if (session == null || session.Run.WorkbenchItem == null) return;
             session.Run.ScrapWorkbench(out _);
             session.NotifyChanged();
+            _handledHotkeyThisFrame = true;
         }
 
         public void Interact(PlayerInteractor interactor)
         {
+            if (!CanInteract) return;
+            var keyboard = Keyboard.current;
+            // Same-frame R+E: scrap wins via Update; skip strike/finish.
+            if (_handledHotkeyThisFrame || (keyboard != null && keyboard.rKey.wasPressedThisFrame))
+                return;
+
             var session = GameSession.Instance;
             if (session == null) return;
             var run = session.Run;
-            var keyboard = Keyboard.current;
 
             if (run.WorkbenchItem != null && run.WorkbenchItem.IsBotched)
             {

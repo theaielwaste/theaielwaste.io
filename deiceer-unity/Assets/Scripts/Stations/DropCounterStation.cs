@@ -13,6 +13,8 @@ namespace DeICEer.Stations
     /// </summary>
     public sealed class DropCounterStation : MonoBehaviour, IInteractable
     {
+        private bool _handledHotkeyThisFrame;
+
         public string Prompt
         {
             get
@@ -30,11 +32,16 @@ namespace DeICEer.Stations
                                    GameSession.Instance.Run.Phase == DayPhase.Crafting &&
                                    GameSession.Instance.Run.Inventory.Count > 0;
 
+        private void LateUpdate()
+        {
+            _handledHotkeyThisFrame = false;
+        }
+
         private void Update()
         {
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
-            if (!IsFocusedByPlayer()) return;
+            if (!CanInteract || !IsFocusedByPlayer()) return;
 
             var session = GameSession.Instance;
             if (session == null) return;
@@ -43,17 +50,23 @@ namespace DeICEer.Stations
             {
                 session.Run.RotateInventory(out _);
                 session.NotifyChanged();
+                _handledHotkeyThisFrame = true;
             }
         }
 
         public void Interact(PlayerInteractor interactor)
         {
+            if (!CanInteract) return;
+            var keyboard = Keyboard.current;
+            // Same-frame Q+E: rotate wins via Update; skip ship/scrap.
+            if (_handledHotkeyThisFrame || (keyboard != null && keyboard.qKey.wasPressedThisFrame))
+                return;
+
             var session = GameSession.Instance;
             if (session == null) return;
             var run = session.Run;
             if (run.Inventory.Count == 0) return;
 
-            var keyboard = Keyboard.current;
             var invIndex = run.Inventory.Count - 1;
 
             if (keyboard != null && (keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed))
