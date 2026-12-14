@@ -39,23 +39,25 @@ const skills = [
       CS degree from the University of Iowa. The public stuff is a Synology DS218+ and this site. I want a job where support and automation are the same role.
     </p>
     <p>
-      I'm a lifelong tinkerer. Around 2007 I planned parties at the bar where I worked, so I built a small PHP and HTML site with a database to track bookings and headcounts. I also programmed the bar's register: the menu items, the prices, and the add-ons. I started a birthday email list from scratch and it grew to about 25,000 people by 2011. Those notes offered a free party during their birthday month, mail merge sent the invites, and that was the first automation I made that brought in business. None of the code survived.
+      I'm a lifelong tinkerer. From 2006 to 2012 I worked at Redmond's Ale House in Chicago. Around 2007 I was planning the bar's parties, so I built a small PHP and HTML site with a database to track bookings and headcounts. I also programmed the bar's register: the menu items, the prices, and the add-ons. I started a birthday email list from scratch, and by the time I left it was about 25,000 people. Those notes offered a free party during their birthday month, mail merge sent the invites, and that was the first automation I made that brought in business. None of the code survived.
     </p>
     <p>
       After that it was DOSKEY macros, then PowerShell, then bash and zsh, plus whatever Unix shell was in front of me, and AppleScript when I was on a Mac. I've scripted Windows Registry settings and macOS <code>defaults</code> (the plist preferences) for a fresh machine. The CS degree gave me the fundamentals. Curiosity taught the rest. These days the daily version is oh-my-zsh, aliases, dotfiles, and a Neovim config in git at <code>~/.config/nvim</code>. I've also messed with gaming scripts. Those repos aren't public, so I'm not linking them, and I'm not listing aliases or registry keys I don't have in front of me.
     </p>
     <h2>Work</h2>
-    <p>No employer to list. This is the homelab, the scripts, and the support-style work I do on my own machines.</p>
+    <p>I've dealt table games at Meskwaki Bingo Casino Hotel since January 2018. I took the job on purpose. It pays well, the hours are short, and the schedule is flexible, which leaves me time for the tech work.</p>
+    <p>Alongside the job, I do the homelab, the scripts, and support-style work on my own machines:</p>
     <ul>
-      <li>Provide cross-platform technical support and system optimization (macOS, Windows, Linux), resolving issues quickly and improving device reliability and workflow efficiency.</li>
-      <li>Engineer automation scripts, dotfiles, and tailored tooling utilizing Bash, Zsh, and PowerShell to streamline operations.</li>
-      <li>Deploy and maintain multi-service Docker environments (Plex, Sonarr, Radarr, Pi-hole, etc.), improving functionality, uptime, and automated media workflows.</li>
-      <li>Administer Synology DS218+ NAS, handling Docker container management, storage solutions, backup processes, permission settings, SMB shares, and system monitoring.</li>
-      <li>Publish a few services with Cloudflare Tunnel so I don't have to forward ports to the NAS.</li>
-      <li>Craft detailed documentation of system architecture, workflows, and standardized troubleshooting procedures to enhance support efficiency.</li>
+      <li>Support Mac, Windows, and Linux machines. Fix what's broken, tune what's slow, and change the setup so the same problem doesn't come back.</li>
+      <li>Write shell scripts, dotfiles, and small tools in Bash, Zsh, and PowerShell so I stop repeating the same steps.</li>
+      <li>Run Docker stacks on the NAS: the media stack (Plex, Sonarr, Radarr, and the rest) as one Container Manager project, and Pi-hole and a few others as their own. Sonarr and Radarr handle the grabbing and importing.</li>
+      <li>Look after the Synology DS218+: Container Manager, storage (2-bay SHR on Btrfs), backups, permissions, and SMB shares. Homepage shows me container status and Dozzle shows me logs.</li>
+      <li>Publish a few services through a Cloudflare Tunnel instead of forwarding ports to the NAS.</li>
+      <li>Write down how each system is built and how to troubleshoot it, so the next fix doesn't start from zero.</li>
     </ul>
     <h2>Education</h2>
-    <p><strong>University of Iowa</strong><br />B.S., Computer Science</p>
+    <p><strong>University of Iowa</strong><br />B.A., Computer Science</p>
+    <p><strong>DePaul University</strong><br />Two years of graduate coursework in Software Engineering</p>
     <h2>How I work</h2>
     <p>
       The <a href={site.homelab}>homelab repo</a> is the public map. Docker on the DS218+, Cloudflare Tunnel for the names I publish. The long version of the container setup is{' '}
